@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    
+    <!-- Glow Beauty Color Palette -->
+    <color name="primary_pink">#E57399</color> <!-- Màu hồng thương hiệu chủ đạo -->
+    <color name="primary_pink_light">#FFF0F4</color> <!-- Nền hồng nhạt -->
+    <color name="primary_pink_dark">#C24D73</color> <!-- Hồng đậm khi nhấn -->
+    
+    <color name="rose_gold">#C59B9B</color> <!-- Màu vàng hồng sang trọng -->
+    <color name="gold_star">#FFB300</color> <!-- Màu vàng đánh giá sao -->
+    
+    <color name="bg_light_grey">#F9F9FB</color> <!-- Nền xám cực nhạt -->
+    <color name="border_grey">#E8E8EC</color> <!-- Màu viền hoặc line chia -->
+    
+    <color name="text_primary">#222222</color> <!-- Chữ tiêu đề chính -->
+    <color name="text_secondary">#777777</color> <!-- Chữ phụ, mô tả -->
+    <color name="text_hint">#B0B0B0</color> <!-- Chữ gợi ý tìm kiếm -->
+</resources>
