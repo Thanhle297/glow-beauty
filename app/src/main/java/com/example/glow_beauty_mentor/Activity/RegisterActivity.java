@@ -1,7 +1,9 @@
-package com.example.glow_beauty_mentor;
+package com.example.glow_beauty_mentor.Activity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -14,12 +16,21 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.glow_beauty_mentor.R;
+import com.example.glow_beauty_mentor.Models.response.AuthResponse;
+import com.example.glow_beauty_mentor.api.SupabaseAPI;
+
 public class RegisterActivity extends AppCompatActivity {
+
+    private static final String TAG = "RegisterActivity";
 
     private EditText edtFullName, edtEmail, edtPhone, edtPassword, edtConfirmPassword;
     private CheckBox chkAgreeTerms;
     private AppCompatButton btnRegister;
     private TextView btnGoToLogin;
+
+    // Khai báo đối tượng SupabaseAPI (Retrofit)
+    private SupabaseAPI supabaseAPI;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,6 +44,9 @@ public class RegisterActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        // Khởi tạo SupabaseAPI
+        supabaseAPI = new SupabaseAPI();
 
         initViews();
         setupClickListeners();
@@ -50,7 +64,7 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void setupClickListeners() {
-        // Nút Đăng ký tài khoản
+        // Nút Đăng ký tài khoản — gọi API Supabase qua Retrofit
         btnRegister.setOnClickListener(v -> {
             String fullName = edtFullName.getText().toString().trim();
             String email = edtEmail.getText().toString().trim();
@@ -93,9 +107,43 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
 
-            // Giả lập Đăng ký thành công, đưa người dùng quay lại Đăng nhập
-            showToast("Đăng ký tài khoản thành công! Hãy đăng nhập.");
-            finish(); // Đóng màn hình đăng ký để quay lại màn hình Login trước đó
+            // Disable nút đăng ký để tránh bấm nhiều lần
+            btnRegister.setEnabled(false);
+            btnRegister.setText("Đang đăng ký...");
+
+            // Gọi API đăng ký qua Retrofit
+            supabaseAPI.register(email, password, fullName, phone, new SupabaseAPI.AuthApiCallback() {
+                @Override
+                public void onSuccess(AuthResponse response) {
+                    Log.d(TAG, "Register success");
+
+                    runOnUiThread(() -> {
+                        btnRegister.setEnabled(true);
+                        btnRegister.setText("Đăng ký");
+
+                        showToast("Mã OTP đã được gửi tới " + email);
+
+                        // Chuyển sang OTP Verify
+                        Intent intent = new Intent(RegisterActivity.this, OtpVerifyActivity.class);
+                        intent.putExtra("email", email);
+                        intent.putExtra("otp_type", "signup");
+                        startActivity(intent);
+                        finish();
+                    });
+                }
+
+                @Override
+                public void onError(String errorMessage) {
+                    Log.e(TAG, "Register error: " + errorMessage);
+
+                    runOnUiThread(() -> {
+                        btnRegister.setEnabled(true);
+                        btnRegister.setText("Đăng ký");
+
+                        showToast("Đăng ký thất bại: " + errorMessage);
+                    });
+                }
+            });
         });
 
         // Quay lại màn hình Đăng nhập
