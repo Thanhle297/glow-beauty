@@ -25,6 +25,7 @@ import com.example.glow_beauty_mentor.api.RetrofitClient;
 import com.example.glow_beauty_mentor.api.SupabaseDbService;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
+import com.bumptech.glide.Glide;
 
 import java.util.List;
 
@@ -35,8 +36,9 @@ import retrofit2.Response;
 public class MainActivity extends AppCompatActivity {
 
     // 1. Khai báo các đối tượng View để ánh xạ từ XML
-    private View imgUserAvatar;
+    private ImageView imgUserAvatar;
     private TextView txtUserName;
+    private long avatarCacheSignature = System.currentTimeMillis();
     private ImageView btnNotification, btnCart, btnFilter;
     private EditText edtSearch;
     
@@ -98,6 +100,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        avatarCacheSignature = System.currentTimeMillis(); // Làm mới cache signature khi quay lại màn hình
         loadUserData();
     }
 
@@ -118,6 +121,20 @@ public class MainActivity extends AppCompatActivity {
                             txtUserName.setText("Hi, " + profile.getFullName() + "!");
                         } else {
                             txtUserName.setText("Hi, Người dùng!");
+                        }
+                        
+                        // Hiển thị ảnh đại diện của người dùng bằng Glide
+                        String avatarUrl = profile.getAvatarUrl();
+                        if (avatarUrl != null && !avatarUrl.isEmpty()) {
+                            Glide.with(MainActivity.this)
+                                .load(avatarUrl)
+                                .signature(new com.bumptech.glide.signature.ObjectKey(String.valueOf(avatarCacheSignature)))
+                                .placeholder(R.drawable.bg_avatar_placeholder)
+                                .error(R.drawable.bg_avatar_placeholder)
+                                .circleCrop()
+                                .into(imgUserAvatar);
+                        } else {
+                            imgUserAvatar.setImageResource(R.drawable.bg_avatar_placeholder);
                         }
                     }
                 }
