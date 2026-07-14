@@ -22,17 +22,19 @@ public class RetrofitClient {
             HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
             logging.setLevel(HttpLoggingInterceptor.Level.BODY);
 
-            // 2. Interceptor tự thêm headers cho MỌI request
+            // 2. Interceptor tự thêm headers cho MỌI request (tránh ghi đè nếu đã có Authorization của user)
             Interceptor headerInterceptor = chain -> {
                 Request original = chain.request();
-                Request request = original.newBuilder()
-                        .addHeader("apikey", Constants.API_KEY)
-                        .addHeader("Authorization",
-                                "Bearer " + Constants.API_KEY)
-                        .addHeader("Content-Type",
-                                "application/json")
-                        .build();
-                return chain.proceed(request);
+                Request.Builder builder = original.newBuilder()
+                        .header("apikey", Constants.API_KEY)
+                        .header("Content-Type", "application/json");
+
+                // Chỉ thêm Authorization mặc định nếu request chưa có Authorization của riêng user
+                if (original.header("Authorization") == null) {
+                    builder.header("Authorization", "Bearer " + Constants.API_KEY);
+                }
+
+                return chain.proceed(builder.build());
             };
 
             // 3. OkHttpClient với timeout + interceptors

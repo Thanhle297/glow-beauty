@@ -2,24 +2,24 @@ package com.example.glow_beauty_mentor.Models.request;
 
 import com.google.gson.annotations.SerializedName;
 
-public class VerifyOtpRequest {
-
-    @SerializedName("type")
-    private String type;       // "signup" hoặc "email"
-
-    @SerializedName("token")
-    private String token;      // mã OTP 6 số
+public class VerifyOTPRequest {
 
     @SerializedName("email")
     private String email;
 
-    public VerifyOtpRequest(String type, String token, String email) {
-        this.type = type;
-        this.token = token;
+    @SerializedName("token")
+    private String token;
+
+    @SerializedName("type")
+    private String type; // Thường là "recovery" cho chức năng quên mật khẩu
+
+    public VerifyOTPRequest(String email, String token, String type) {
         this.email = email;
+        this.token = token;
+        this.type = type;
     }
 
-    public String getType() { return type; }
-    public String getToken() { return token; }
     public String getEmail() { return email; }
+    public String getToken() { return token; }
+    public String getType() { return type; }
 }

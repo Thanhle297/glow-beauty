@@ -122,8 +122,9 @@
 
                     <EditText
                         android:id="@+id/edtPassword"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="match_parent"
+                        android:layout_weight="1"
                         android:background="@null"
                         android:hint="Mật khẩu"
                         android:textColorHint="@color/text_hint"
@@ -133,6 +134,18 @@
                         android:inputType="textPassword"
                         android:maxLines="1"
                         android:imeOptions="actionDone" />
+
+                    <ImageView
+                        android:id="@+id/imgShowPassword"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_visibility_off"
+                        android:padding="2dp"
+                        app:tint="@color/text_secondary"
+                        android:contentDescription="Hiện/Ẩn mật khẩu"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"/>
                 </LinearLayout>
 
                 <!-- Keep logged in & Forgot password -->

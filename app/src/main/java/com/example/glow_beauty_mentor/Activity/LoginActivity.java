@@ -3,10 +3,13 @@ package com.example.glow_beauty_mentor.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.text.method.HideReturnsTransformationMethod;
+import android.text.method.PasswordTransformationMethod;
 import android.util.Log;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,11 +30,13 @@ public class LoginActivity extends AppCompatActivity {
     private static final String TAG = "LoginActivity";
 
     private EditText edtEmail, edtPassword;
+    private ImageView imgShowPassword;
     private CheckBox chkRememberMe;
     private TextView btnForgotPassword;
     private AppCompatButton btnLogin;
     private FrameLayout btnGoogleLogin, btnFacebookLogin;
     private TextView btnGoToRegister;
+    private boolean isPasswordVisible = false;
 
     // Khai báo đối tượng SupabaseAPI (Retrofit)
     private SupabaseAPI supabaseAPI;
@@ -59,6 +64,7 @@ public class LoginActivity extends AppCompatActivity {
     private void initViews() {
         edtEmail = findViewById(R.id.edtEmail);
         edtPassword = findViewById(R.id.edtPassword);
+        imgShowPassword = findViewById(R.id.imgShowPassword);
         chkRememberMe = findViewById(R.id.chkRememberMe);
         btnForgotPassword = findViewById(R.id.btnForgotPassword);
         btnLogin = findViewById(R.id.btnLogin);
@@ -68,6 +74,22 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void setupClickListeners() {
+        // Xử lý ẩn/hiện mật khẩu
+        imgShowPassword.setOnClickListener(v -> {
+            if (isPasswordVisible) {
+                edtPassword.setTransformationMethod(PasswordTransformationMethod.getInstance());
+                imgShowPassword.setImageResource(R.drawable.ic_visibility_off);
+            } else {
+                edtPassword.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
+                imgShowPassword.setImageResource(R.drawable.ic_visibility);
+            }
+            isPasswordVisible = !isPasswordVisible;
+            // Đưa con trỏ soạn thảo về cuối chuỗi mật khẩu
+            if (edtPassword.getText() != null) {
+                edtPassword.setSelection(edtPassword.getText().length());
+            }
+        });
+
         // Nút Đăng nhập chính — gọi API Supabase qua Retrofit
         btnLogin.setOnClickListener(v -> {
             String email = edtEmail.getText().toString().trim();
@@ -93,33 +115,24 @@ public class LoginActivity extends AppCompatActivity {
                 public void onSuccess(AuthResponse response) {
                     Log.d(TAG, "Login success, token: " + response.getAccessToken());
                     String token = response.getAccessToken();
+                    String userId = response.getUser() != null ? response.getUser().getId() : "";
+                    String userEmail = response.getUser() != null ? response.getUser().getEmail() : email;
 
-                    // Gửi OTP xác thực bước 2
-                    supabaseAPI.sendOtp(email, new SupabaseAPI.AuthApiCallback() {
-                        @Override
-                        public void onSuccess(AuthResponse otpResponse) {
-                            runOnUiThread(() -> {
-                                btnLogin.setEnabled(true);
-                                btnLogin.setText("Đăng nhập");
+                    runOnUiThread(() -> {
+                        btnLogin.setEnabled(true);
+                        btnLogin.setText("Đăng nhập");
+                        showToast("Đăng nhập thành công!");
 
-                                // Chuyển sang OTP Verify
-                                Intent intent = new Intent(LoginActivity.this, OtpVerifyActivity.class);
-                                intent.putExtra("email", email);
-                                intent.putExtra("otp_type", "email");
-                                intent.putExtra("access_token", token);
-                                startActivity(intent);
-                            });
-                        }
+                        // Lưu Session
+                        com.example.glow_beauty_mentor.Utils.SessionManager sessionManager = 
+                            new com.example.glow_beauty_mentor.Utils.SessionManager(LoginActivity.this);
+                        sessionManager.saveSession(token, userId, userEmail);
 
-                        @Override
-                        public void onError(String errorMessage) {
-                            Log.e(TAG, "Send OTP error: " + errorMessage);
-                            runOnUiThread(() -> {
-                                btnLogin.setEnabled(true);
-                                btnLogin.setText("Đăng nhập");
-                                showToast("Gửi OTP thất bại: " + errorMessage);
-                            });
-                        }
+                        // Chuyển thẳng sang MainActivity
+                        Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                        finish();
                     });
                 }
 
@@ -143,34 +156,14 @@ public class LoginActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        // Quên mật khẩu — gọi API reset password qua Supabase
+        // Quên mật khẩu — chuyển sang màn hình ForgotPasswordActivity
         btnForgotPassword.setOnClickListener(v -> {
+            Intent intent = new Intent(LoginActivity.this, ForgotPasswordActivity.class);
             String email = edtEmail.getText().toString().trim();
-
-            if (TextUtils.isEmpty(email)) {
-                showToast("Vui lòng nhập Email trước khi khôi phục mật khẩu");
-                return;
+            if (!TextUtils.isEmpty(email)) {
+                intent.putExtra("email", email);
             }
-
-            supabaseAPI.resetPassword(email, new SupabaseAPI.AuthApiCallback() {
-                @Override
-                public void onSuccess(AuthResponse response) {
-                    Log.d(TAG, "Reset password success");
-
-                    runOnUiThread(() ->
-                            showToast("Đã gửi email khôi phục mật khẩu tới: " + email)
-                    );
-                }
-
-                @Override
-                public void onError(String errorMessage) {
-                    Log.e(TAG, "Reset password error: " + errorMessage);
-
-                    runOnUiThread(() ->
-                            showToast("Gửi email khôi phục thất bại: " + errorMessage)
-                    );
-                }
-            });
+            startActivity(intent);
         });
 
         // Đăng nhập MXH

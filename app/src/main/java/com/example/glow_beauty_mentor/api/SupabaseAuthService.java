@@ -1,15 +1,18 @@
 package com.example.glow_beauty_mentor.api;
 
+import com.example.glow_beauty_mentor.Models.request.EmailRequest;
 import com.example.glow_beauty_mentor.Models.request.LoginRequest;
-import com.example.glow_beauty_mentor.Models.request.OtpRequest;
 import com.example.glow_beauty_mentor.Models.request.RegisterRequest;
-import com.example.glow_beauty_mentor.Models.request.ResendOtpRequest;
-import com.example.glow_beauty_mentor.Models.request.VerifyOtpRequest;
+import com.example.glow_beauty_mentor.Models.request.VerifyOTPRequest;
+import com.example.glow_beauty_mentor.Models.request.ResendOTPRequest;
+import com.example.glow_beauty_mentor.Models.request.UpdateUserRequest;
 import com.example.glow_beauty_mentor.Models.response.AuthResponse;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.Header;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 
 public interface SupabaseAuthService {
 
@@ -21,19 +24,19 @@ public interface SupabaseAuthService {
     @POST("/auth/v1/token?grant_type=password")
     Call<AuthResponse> login(@Body LoginRequest request);
 
-    // Gửi OTP về email (cho luồng đăng nhập)
-    @POST("/auth/v1/otp")
-    Call<AuthResponse> sendOtp(@Body OtpRequest request);
-
-    // Xác thực mã OTP
-    @POST("/auth/v1/verify")
-    Call<AuthResponse> verifyOtp(@Body VerifyOtpRequest request);
-
-    // Gửi lại mã OTP
-    @POST("/auth/v1/resend")
-    Call<AuthResponse> resendOtp(@Body ResendOtpRequest request);
-
     // Quên mật khẩu
     @POST("/auth/v1/recover")
-    Call<AuthResponse> resetPassword(@Body OtpRequest request);
+    Call<AuthResponse> resetPassword(@Body EmailRequest request);
+
+    // Xác thực OTP
+    @POST("/auth/v1/verify")
+    Call<AuthResponse> verifyOTP(@Body VerifyOTPRequest request);
+
+    // Gửi lại OTP (signup, email_change, recovery, etc.)
+    @POST("/auth/v1/resend")
+    Call<AuthResponse> resendOTP(@Body ResendOTPRequest request);
+
+    // Cập nhật thông tin user (đổi mật khẩu)
+    @PUT("/auth/v1/user")
+    Call<AuthResponse> updateUser(@Header("Authorization") String authHeader, @Body UpdateUserRequest request);
 }

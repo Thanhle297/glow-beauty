@@ -29,15 +29,43 @@
             android:name=".Activity.RegisterActivity"
             android:exported="false" />
 
-        <!-- OtpVerifyActivity là màn hình xác thực mã OTP -->
+        <!-- ForgotPasswordActivity là màn hình quên mật khẩu -->
         <activity
-            android:name=".Activity.OtpVerifyActivity"
+            android:name=".Activity.ForgotPasswordActivity"
+            android:exported="false" />
+
+        <!-- VerifyOtpActivity là màn hình xác thực mã OTP dùng chung -->
+        <activity
+            android:name=".Activity.VerifyOtpActivity"
+            android:exported="false" />
+
+        <!-- ProfileActivity là trang cá nhân hiển thị và sửa hồ sơ người dùng -->
+        <activity
+            android:name=".Activity.ProfileActivity"
             android:exported="false" />
 
         <!-- MainActivity là trang chủ chính của ứng dụng sau khi đăng nhập -->
         <activity
             android:name=".MainActivity"
-            android:exported="false" />
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+
+                <data
+                    android:scheme="glowbeauty"
+                    android:host="auth"/>
+            </intent-filter>
+
+        </activity>
+
+
+
     </application>
+
+
 
 </manifest>

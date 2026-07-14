@@ -17,4 +17,6 @@
     <color name="text_primary">#222222</color> <!-- Chữ tiêu đề chính -->
     <color name="text_secondary">#777777</color> <!-- Chữ phụ, mô tả -->
     <color name="text_hint">#B0B0B0</color> <!-- Chữ gợi ý tìm kiếm -->
+    <color name="status_green">#4CAF50</color>
+    <color name="status_red">#F44336</color>
 </resources>

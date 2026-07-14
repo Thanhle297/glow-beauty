@@ -4,11 +4,12 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
+import com.example.glow_beauty_mentor.Models.request.EmailRequest;
 import com.example.glow_beauty_mentor.Models.request.LoginRequest;
-import com.example.glow_beauty_mentor.Models.request.OtpRequest;
 import com.example.glow_beauty_mentor.Models.request.RegisterRequest;
-import com.example.glow_beauty_mentor.Models.request.ResendOtpRequest;
-import com.example.glow_beauty_mentor.Models.request.VerifyOtpRequest;
+import com.example.glow_beauty_mentor.Models.request.VerifyOTPRequest;
+import com.example.glow_beauty_mentor.Models.request.ResendOTPRequest;
+import com.example.glow_beauty_mentor.Models.request.UpdateUserRequest;
 import com.example.glow_beauty_mentor.Models.response.AuthResponse;
 
 import com.google.gson.Gson;
@@ -53,54 +54,52 @@ public class SupabaseAPI {
     }
 
     // ============================
-    // GỬI OTP
-    // ============================
-    public void sendOtp(String email,
-                        AuthApiCallback callback) {
-
-        OtpRequest request = new OtpRequest(email);
-
-        service.sendOtp(request).enqueue(
-                createCallback("SendOtp", callback));
-    }
-
-    // ============================
-    // XÁC THỰC OTP
-    // ============================
-    public void verifyOtp(String email, String token,
-                          String type,
-                          AuthApiCallback callback) {
-
-        VerifyOtpRequest request =
-                new VerifyOtpRequest(type, token, email);
-
-        service.verifyOtp(request).enqueue(
-                createCallback("VerifyOtp", callback));
-    }
-
-    // ============================
-    // GỬI LẠI OTP
-    // ============================
-    public void resendOtp(String email, String type,
-                          AuthApiCallback callback) {
-
-        ResendOtpRequest request =
-                new ResendOtpRequest(type, email);
-
-        service.resendOtp(request).enqueue(
-                createCallback("ResendOtp", callback));
-    }
-
-    // ============================
     // QUÊN MẬT KHẨU
     // ============================
     public void resetPassword(String email,
                               AuthApiCallback callback) {
 
-        OtpRequest request = new OtpRequest(email);
+        EmailRequest request = new EmailRequest(email);
 
         service.resetPassword(request).enqueue(
                 createCallback("ResetPassword", callback));
+    }
+
+    // ============================
+    // XÁC THỰC OTP
+    // ============================
+    public void verifyOTP(String email, String token, String type,
+                          AuthApiCallback callback) {
+
+        VerifyOTPRequest request = new VerifyOTPRequest(email, token, type);
+
+        service.verifyOTP(request).enqueue(
+                createCallback("VerifyOTP", callback));
+    }
+
+    // ============================
+    // GỬI LẠI OTP
+    // ============================
+    public void resendOTP(String email, String type,
+                          AuthApiCallback callback) {
+
+        ResendOTPRequest request = new ResendOTPRequest(email, type);
+
+        service.resendOTP(request).enqueue(
+                createCallback("ResendOTP", callback));
+    }
+
+    // ============================
+    // CẬP NHẬT MẬT KHẨU MỚI
+    // ============================
+    public void updateUserPassword(String token, String newPassword,
+                                   AuthApiCallback callback) {
+
+        UpdateUserRequest request = new UpdateUserRequest(newPassword);
+        String authHeader = "Bearer " + token;
+
+        service.updateUser(authHeader, request).enqueue(
+                createCallback("UpdateUserPassword", callback));
     }
 
     // ============================

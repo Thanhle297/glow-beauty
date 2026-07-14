@@ -21,6 +21,9 @@ public class AuthResponse {
     @SerializedName("message_id")
     private String messageId;        // Khi gửi OTP/resend thành công
 
+    @SerializedName("user")
+    private User user;
+
     // ---- Trường khi LỖI ----
 
     @SerializedName("msg")
@@ -38,6 +41,7 @@ public class AuthResponse {
     public String getMessageId() { return messageId; }
     public String getMsg() { return msg; }
     public String getErrorDescription() { return errorDescription; }
+    public User getUser() { return user; }
 
     // Lấy thông báo lỗi phù hợp nhất
     public String getErrorMessage() {
@@ -50,5 +54,17 @@ public class AuthResponse {
     // Kiểm tra có access_token không
     public boolean hasAccessToken() {
         return accessToken != null && !accessToken.isEmpty();
+    }
+
+    // Lớp User đại diện cho dữ liệu người dùng từ Supabase
+    public static class User {
+        @SerializedName("id")
+        private String id;
+
+        @SerializedName("email")
+        private String email;
+
+        public String getId() { return id; }
+        public String getEmail() { return email; }
     }
 }

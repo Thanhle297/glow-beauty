@@ -1,0 +1,57 @@
+package com.example.glow_beauty_mentor.Models;
+
+import com.google.gson.annotations.SerializedName;
+
+public class Profile {
+    @SerializedName("id")
+    private String id;
+
+    @SerializedName("email")
+    private String email;
+
+    @SerializedName("full_name")
+    private String fullName;
+
+    @SerializedName("phone")
+    private String phone;
+
+    @SerializedName("avatar_url")
+    private String avatarUrl;
+
+    @SerializedName("role")
+    private String role;
+
+    @SerializedName("created_at")
+    private String createdAt;
+
+    // Constructors
+    public Profile() {}
+
+    public Profile(String fullName, String phone, String avatarUrl) {
+        this.fullName = fullName;
+        this.phone = phone;
+        this.avatarUrl = avatarUrl;
+    }
+
+    // Getters and Setters
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+
+    public String getFullName() { return fullName; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
+
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+
+    public String getAvatarUrl() { return avatarUrl; }
+    public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
+
+    public String getCreatedAt() { return createdAt; }
+    public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+}

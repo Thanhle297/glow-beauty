@@ -2,19 +2,19 @@ package com.example.glow_beauty_mentor.Models.request;
 
 import com.google.gson.annotations.SerializedName;
 
-public class ResendOtpRequest {
-
-    @SerializedName("type")
-    private String type;       // "signup" hoặc "email"
+public class ResendOTPRequest {
 
     @SerializedName("email")
     private String email;
 
-    public ResendOtpRequest(String type, String email) {
-        this.type = type;
+    @SerializedName("type")
+    private String type; // "signup" hoặc "recovery", "email_change", etc.
+
+    public ResendOTPRequest(String email, String type) {
         this.email = email;
+        this.type = type;
     }
 
-    public String getType() { return type; }
     public String getEmail() { return email; }
+    public String getType() { return type; }
 }

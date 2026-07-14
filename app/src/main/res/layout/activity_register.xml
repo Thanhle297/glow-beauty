@@ -149,7 +149,7 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
-                        android:src="@drawable/ic_phone"
+                        android:src="@drawable/phone"
                         app:tint="@color/text_secondary" />
 
                     <EditText
@@ -175,7 +175,7 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:paddingHorizontal="16dp"
-                    android:layout_marginBottom="16dp">
+                    android:layout_marginBottom="8dp">
 
                     <ImageView
                         android:layout_width="20dp"
@@ -185,8 +185,9 @@
 
                     <EditText
                         android:id="@+id/edtPassword"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="match_parent"
+                        android:layout_weight="1"
                         android:background="@null"
                         android:hint="Mật khẩu"
                         android:textColorHint="@color/text_hint"
@@ -196,6 +197,71 @@
                         android:inputType="textPassword"
                         android:maxLines="1"
                         android:imeOptions="actionNext" />
+
+                    <ImageView
+                        android:id="@+id/imgTogglePassword"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_visibility_off"
+                        android:contentDescription="Show/Hide Password"
+                        android:padding="2dp"
+                        android:focusable="true"
+                        android:clickable="true"
+                        app:tint="@color/text_secondary" />
+                </LinearLayout>
+
+                <!-- Password Requirements Guidance -->
+                <LinearLayout
+                    android:id="@+id/layoutPasswordRequirements"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="16dp"
+                    android:paddingHorizontal="12dp">
+
+                    <TextView
+                        android:id="@+id/txtReqLength"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="✕ Ít nhất 8 ký tự"
+                        android:textColor="@color/status_red"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="2dp" />
+
+                    <TextView
+                        android:id="@+id/txtReqUppercase"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="✕ Có ít nhất 1 chữ hoa"
+                        android:textColor="@color/status_red"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="2dp" />
+
+                    <TextView
+                        android:id="@+id/txtReqLowercase"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="✕ Có ít nhất 1 chữ thường"
+                        android:textColor="@color/status_red"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="2dp" />
+
+                    <TextView
+                        android:id="@+id/txtReqNumber"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="✕ Có ít nhất 1 chữ số"
+                        android:textColor="@color/status_red"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="2dp" />
+
+                    <TextView
+                        android:id="@+id/txtReqSpecial"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="✕ Có ít nhất 1 ký tự đặc biệt"
+                        android:textColor="@color/status_red"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <!-- Confirm Password Input -->
@@ -206,7 +272,7 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:paddingHorizontal="16dp"
-                    android:layout_marginBottom="16dp">
+                    android:layout_marginBottom="8dp">
 
                     <ImageView
                         android:layout_width="20dp"
@@ -216,8 +282,9 @@
 
                     <EditText
                         android:id="@+id/edtConfirmPassword"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="match_parent"
+                        android:layout_weight="1"
                         android:background="@null"
                         android:hint="Xác nhận mật khẩu"
                         android:textColorHint="@color/text_hint"
@@ -227,7 +294,30 @@
                         android:inputType="textPassword"
                         android:maxLines="1"
                         android:imeOptions="actionDone" />
+
+                    <ImageView
+                        android:id="@+id/imgToggleConfirmPassword"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_visibility_off"
+                        android:contentDescription="Show/Hide Confirm Password"
+                        android:padding="2dp"
+                        android:focusable="true"
+                        android:clickable="true"
+                        app:tint="@color/text_secondary" />
                 </LinearLayout>
+
+                <!-- Password Match Status -->
+                <TextView
+                    android:id="@+id/txtPasswordMatchStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/status_red"
+                    android:textSize="12sp"
+                    android:layout_marginBottom="16dp"
+                    android:paddingHorizontal="12dp"
+                    android:visibility="gone"
+                    android:text="Mật khẩu không trùng khớp" />
 
                 <!-- Agree Terms -->
                 <CheckBox
@@ -285,5 +375,46 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <!-- Loading Overlay -->
+    <FrameLayout
+        android:id="@+id/layoutLoading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_login_input"
+            android:backgroundTint="@color/white"
+            android:padding="24dp"
+            android:elevation="8dp">
+
+            <ProgressBar
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:indeterminateTint="@color/primary_pink" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Đang đăng ký tài khoản..."
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_marginTop="16dp" />
+        </LinearLayout>
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

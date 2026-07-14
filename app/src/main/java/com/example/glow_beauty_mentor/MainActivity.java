@@ -1,5 +1,6 @@
 package com.example.glow_beauty_mentor;
 
+import android.content.Intent;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.view.MenuItem;
@@ -19,8 +20,17 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.glow_beauty_mentor.Models.Profile;
+import com.example.glow_beauty_mentor.api.RetrofitClient;
+import com.example.glow_beauty_mentor.api.SupabaseDbService;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
+
+import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -67,11 +77,57 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        // Kiểm tra session đăng nhập
+        com.example.glow_beauty_mentor.Utils.SessionManager sessionManager = 
+            new com.example.glow_beauty_mentor.Utils.SessionManager(this);
+        if (!sessionManager.isLoggedIn()) {
+            Intent intent = new Intent(this, com.example.glow_beauty_mentor.Activity.LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
         // 2. Gọi hàm ánh xạ các View từ XML sang Java
         initViews();
 
         // 3. Cài đặt các sự kiện Click (Listeners) giả lập chức năng demo
         setupClickListeners();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadUserData();
+    }
+
+    private void loadUserData() {
+        com.example.glow_beauty_mentor.Utils.SessionManager sessionManager = 
+            new com.example.glow_beauty_mentor.Utils.SessionManager(this);
+        if (sessionManager.isLoggedIn()) {
+            String token = sessionManager.getAccessToken();
+            String userId = sessionManager.getUserId();
+            
+            SupabaseDbService dbService = RetrofitClient.getClient().create(SupabaseDbService.class);
+            dbService.getProfile("Bearer " + token, "eq." + userId).enqueue(new Callback<List<Profile>>() {
+                @Override
+                public void onResponse(@NonNull Call<List<Profile>> call, @NonNull Response<List<Profile>> response) {
+                    if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                        Profile profile = response.body().get(0);
+                        if (profile.getFullName() != null && !profile.getFullName().isEmpty()) {
+                            txtUserName.setText("Hi, " + profile.getFullName() + "!");
+                        } else {
+                            txtUserName.setText("Hi, Người dùng!");
+                        }
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<List<Profile>> call, @NonNull Throwable t) {
+                    // Bỏ qua lỗi kết nối ở trang chủ để tránh ảnh hưởng trải nghiệm người dùng
+                }
+            });
+        }
     }
 
     /**
@@ -146,8 +202,10 @@ public class MainActivity extends AppCompatActivity {
      */
     private void setupClickListeners() {
         // Lời chào và Avatar
-        View.OnClickListener userProfileListener = v -> 
-            showToast("Mở thông tin cá nhân của: " + txtUserName.getText().toString());
+        View.OnClickListener userProfileListener = v -> {
+            Intent intent = new Intent(MainActivity.this, com.example.glow_beauty_mentor.Activity.ProfileActivity.class);
+            startActivity(intent);
+        };
         imgUserAvatar.setOnClickListener(userProfileListener);
         txtUserName.setOnClickListener(userProfileListener);
 
@@ -202,7 +260,8 @@ public class MainActivity extends AppCompatActivity {
                     showToast("Mở danh sách sản phẩm yêu thích của bạn");
                     return true;
                 } else if (id == R.id.nav_profile) {
-                    showToast("Mở hồ sơ cá nhân & Lịch sử mua hàng");
+                    Intent intent = new Intent(MainActivity.this, com.example.glow_beauty_mentor.Activity.ProfileActivity.class);
+                    startActivity(intent);
                     return true;
                 }
                 return false;
