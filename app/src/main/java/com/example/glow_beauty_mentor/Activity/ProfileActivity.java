@@ -25,6 +25,22 @@ import com.example.glow_beauty_mentor.Utils.SessionManager;
 import com.example.glow_beauty_mentor.api.RetrofitClient;
 import com.example.glow_beauty_mentor.api.SupabaseDbService;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+import com.bumptech.glide.Glide;
+import com.example.glow_beauty_mentor.Models.response.UploadResponse;
+import com.example.glow_beauty_mentor.Utils.Constants;
+import com.example.glow_beauty_mentor.api.SupabaseStorageService;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import okhttp3.MediaType;
+import okhttp3.RequestBody;
+
 import java.util.List;
 
 import retrofit2.Call;
@@ -46,6 +62,9 @@ public class ProfileActivity extends AppCompatActivity {
     private String token;
     private String userId;
     private boolean isNewProfile = false;
+    private String currentAvatarUrl;
+    private ActivityResultLauncher<PickVisualMediaRequest> pickMediaLauncher;
+    private long avatarCacheSignature = System.currentTimeMillis();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +93,19 @@ public class ProfileActivity extends AppCompatActivity {
         // Khởi tạo Retrofit service
         dbService = RetrofitClient.getClient().create(SupabaseDbService.class);
 
+        // Đăng ký nhận hình ảnh từ PhotoPicker
+        pickMediaLauncher = registerForActivityResult(
+            new ActivityResultContracts.PickVisualMedia(),
+            uri -> {
+                if (uri != null) {
+                    // Đã chọn ảnh thành công -> tiến hành upload lên server
+                    uploadAvatarToServer(uri);
+                } else {
+                    showToast("Chưa chọn hình ảnh nào.");
+                }
+            }
+        );
+
         initViews();
         setupClickListeners();
         loadProfileData();
@@ -96,9 +128,12 @@ public class ProfileActivity extends AppCompatActivity {
     private void setupClickListeners() {
         btnBack.setOnClickListener(v -> finish());
 
-        // Đổi avatar (chức năng nâng cao, có thể phát triển thêm)
-        btnChangeAvatar.setOnClickListener(v -> 
-            showToast("Chức năng tải ảnh lên Supabase Storage sẽ được cấu hình sau"));
+        // Đổi avatar - mở PhotoPicker hệ thống để chọn hình ảnh
+        btnChangeAvatar.setOnClickListener(v -> {
+            pickMediaLauncher.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build());
+        });
 
         // Lưu thông tin
         btnSaveProfile.setOnClickListener(v -> updateProfileData());
@@ -175,11 +210,25 @@ public class ProfileActivity extends AppCompatActivity {
         String email = profile.getEmail() != null ? profile.getEmail() : sessionManager.getUserEmail();
         String phone = profile.getPhone();
         String role = profile.getRole();
+        currentAvatarUrl = profile.getAvatarUrl();
 
         txtProfileName.setText(TextUtils.isEmpty(fullName) ? "Người dùng Glow Beauty" : fullName);
         edtProfileEmail.setText(email);
         edtProfileFullName.setText(fullName);
         edtProfilePhone.setText(phone);
+
+        // Hiển thị ảnh đại diện bằng Glide (sử dụng signature để kiểm soát cache)
+        if (!TextUtils.isEmpty(currentAvatarUrl)) {
+            Glide.with(ProfileActivity.this)
+                .load(currentAvatarUrl)
+                .signature(new com.bumptech.glide.signature.ObjectKey(String.valueOf(avatarCacheSignature)))
+                .placeholder(R.drawable.bg_avatar_placeholder)
+                .error(R.drawable.bg_avatar_placeholder)
+                .circleCrop()
+                .into(imgProfileAvatar);
+        } else {
+            imgProfileAvatar.setImageResource(R.drawable.bg_avatar_placeholder);
+        }
 
         // Hiển thị vai trò phù hợp
         if ("mentor".equalsIgnoreCase(role)) {
@@ -237,7 +286,7 @@ public class ProfileActivity extends AppCompatActivity {
         } else {
             // Trường hợp đã có record -> Gửi PATCH để cập nhật
             String idFilter = "eq." + userId;
-            Profile updatedProfile = new Profile(fullName, phone, null);
+            Profile updatedProfile = new Profile(fullName, phone, currentAvatarUrl);
 
             dbService.updateProfile(authHeader, idFilter, updatedProfile).enqueue(new Callback<Void>() {
                 @Override
@@ -273,5 +322,111 @@ public class ProfileActivity extends AppCompatActivity {
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
+    }
+
+    // Đọc dữ liệu nhị phân từ URI và nén ảnh
+    private byte[] getBytesFromUri(Uri uri) throws IOException {
+        InputStream inputStream = getContentResolver().openInputStream(uri);
+        if (inputStream == null) return null;
+        
+        Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+        
+        // Nén ảnh JPEG ở chất lượng 80% để giảm dung lượng tải lên
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 80, byteArrayOutputStream);
+        return byteArrayOutputStream.toByteArray();
+    }
+
+    // Tải ảnh đại diện lên Supabase Storage và cập nhật URL
+    private void uploadAvatarToServer(Uri imageUri) {
+        try {
+            byte[] imageBytes = getBytesFromUri(imageUri);
+            if (imageBytes == null) {
+                showToast("Không thể đọc tệp ảnh!");
+                return;
+            }
+
+            showLoading(true);
+            
+            // Khởi tạo Supabase Storage Service
+            SupabaseStorageService storageService = RetrofitClient.getClient().create(SupabaseStorageService.class);
+            
+            // Định dạng tên file cố định: user_uuid/avatar.jpg theo yêu cầu của user
+            String fileName = userId + "/avatar.jpg";
+            
+            // Tạo RequestBody nhị phân
+            RequestBody requestBody = RequestBody.create(imageBytes, MediaType.parse("image/jpeg"));
+            String authHeader = "Bearer " + token;
+
+            // Gọi API tải lên bucket 'avatars'
+            storageService.uploadAvatar(authHeader, "avatars", fileName, requestBody).enqueue(new Callback<UploadResponse>() {
+                @Override
+                public void onResponse(@NonNull Call<UploadResponse> call, @NonNull Response<UploadResponse> response) {
+                    if (response.isSuccessful()) {
+
+                        String publicUrl = Constants.SUPABASE_URL
+                                + "/storage/v1/object/public/avatars/" + fileName;
+
+                        updateAvatarUrlInDatabase(publicUrl);
+
+                    } else {
+
+                        showLoading(false);
+
+                        showToast("Tải ảnh lên Storage thất bại (HTTP " + response.code() + ")");
+
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<UploadResponse> call, @NonNull Throwable t) {
+                    showLoading(false);
+                    showToast("Lỗi kết nối khi tải ảnh: " + t.getMessage());
+                }
+            });
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showToast("Đã xảy ra lỗi khi xử lý hình ảnh.");
+        }
+    }
+
+    // Cập nhật trường avatar_url trong bảng profiles của Supabase DB
+    private void updateAvatarUrlInDatabase(String publicUrl) {
+        String authHeader = "Bearer " + token;
+        String idFilter = "eq." + userId;
+        
+        Profile profileUpdate = new Profile();
+        profileUpdate.setAvatarUrl(publicUrl);
+
+        dbService.updateProfile(authHeader, idFilter, profileUpdate).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                showLoading(false);
+                if (response.isSuccessful()) {
+                    showToast("Cập nhật ảnh đại diện thành công!");
+                    currentAvatarUrl = publicUrl; // Cập nhật URL hiện tại
+                    avatarCacheSignature = System.currentTimeMillis(); // Làm mới cache signature
+                    
+                    // Hiển thị ảnh đại diện mới qua Glide và làm mới cache
+                    Glide.with(ProfileActivity.this)
+                        .load(publicUrl)
+                        .signature(new com.bumptech.glide.signature.ObjectKey(String.valueOf(avatarCacheSignature)))
+                        .placeholder(R.drawable.bg_avatar_placeholder)
+                        .error(R.drawable.bg_avatar_placeholder)
+                        .circleCrop()
+                        .into(imgProfileAvatar);
+                        
+                } else {
+                    showToast("Cập nhật đường dẫn ảnh thất bại (HTTP " + response.code() + ")");
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                showLoading(false);
+                showToast("Lỗi kết nối cập nhật cơ sở dữ liệu: " + t.getMessage());
+            }
+        });
     }
 }
