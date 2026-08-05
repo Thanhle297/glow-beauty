@@ -24,6 +24,9 @@ public class Profile {
     @SerializedName("created_at")
     private String createdAt;
 
+    @SerializedName("updated_at")
+    private String updatedAt;
+
     // Constructors
     public Profile() {}
 
@@ -54,4 +57,7 @@ public class Profile {
 
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+
+    public String getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(String updatedAt) { this.updatedAt = updatedAt; }
 }

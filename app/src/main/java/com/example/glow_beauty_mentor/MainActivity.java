@@ -26,6 +26,7 @@ import com.bumptech.glide.Glide;
 import com.example.glow_beauty_mentor.Adapter.ProductAdapter;
 import com.example.glow_beauty_mentor.Models.Product;
 import com.example.glow_beauty_mentor.Models.Profile;
+import com.example.glow_beauty_mentor.Utils.Constants;
 import com.example.glow_beauty_mentor.api.RetrofitClient;
 import com.example.glow_beauty_mentor.api.SupabaseDbService;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -224,7 +225,8 @@ public class MainActivity extends AppCompatActivity {
         SupabaseDbService dbService = RetrofitClient.getClient().create(SupabaseDbService.class);
 
         // 1. Tải sản phẩm Flash Sale
-        dbService.getProducts(authHeader, "*", "eq.true", null, null, null).enqueue(new Callback<List<Product>>() {
+        dbService.getProducts(authHeader, Constants.PRODUCT_SELECT_WITH_RELATIONS,
+                "eq.true", null, null, null).enqueue(new Callback<List<Product>>() {
             @Override
             public void onResponse(@NonNull Call<List<Product>> call, @NonNull Response<List<Product>> response) {
                 if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
@@ -243,7 +245,8 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // 2. Tải sản phẩm Bán Chạy Nhất (Best Sellers)
-        dbService.getProducts(authHeader, "*", null, "eq.true", null, null).enqueue(new Callback<List<Product>>() {
+        dbService.getProducts(authHeader, Constants.PRODUCT_SELECT_WITH_RELATIONS,
+                null, "eq.true", null, null).enqueue(new Callback<List<Product>>() {
             @Override
             public void onResponse(@NonNull Call<List<Product>> call, @NonNull Response<List<Product>> response) {
                 if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {

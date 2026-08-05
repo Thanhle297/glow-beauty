@@ -26,6 +26,12 @@ public class Category implements Serializable {
     @SerializedName("is_active")
     private Boolean isActive = true;
 
+    @SerializedName("created_at")
+    private String createdAt;
+
+    @SerializedName("updated_at")
+    private String updatedAt;
+
     public Category() {}
 
     public Category(Integer id, String name, String slug, String iconUrl, String description, Integer displayOrder, Boolean isActive) {
@@ -92,6 +98,22 @@ public class Category implements Serializable {
 
     public void setActive(Boolean active) {
         isActive = active;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public String getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(String updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
     @Override

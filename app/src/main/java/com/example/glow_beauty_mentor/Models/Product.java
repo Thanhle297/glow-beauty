@@ -26,20 +26,18 @@ public class Product implements Serializable {
     @SerializedName("thumbnail_url")
     private String thumbnailUrl;
 
-    @SerializedName("image_url")
-    private String imageUrl; // For backwards compatibility
-
     @SerializedName("category_id")
     private Integer categoryId;
 
     @SerializedName("brand_id")
     private Integer brandId;
 
+    // Hai trường này là alias quan hệ từ PostgREST, không phải cột của bảng products.
     @SerializedName("brand")
-    private String brand; // For text compatibility
+    private Brand brand;
 
     @SerializedName("category")
-    private String category; // For text compatibility
+    private Category category;
 
     @SerializedName("volume")
     private String volume;
@@ -71,20 +69,31 @@ public class Product implements Serializable {
     @SerializedName("review_count")
     private int reviewCount = 0;
 
+    @SerializedName("created_at")
+    private String createdAt;
+
     public Product() {}
 
+    /**
+     * Constructor dành cho dữ liệu mẫu cục bộ, vẫn mô phỏng đúng response quan hệ.
+     */
     public Product(int id, String name, String description, double price, double originalPrice,
-                   String imageUrl, String brand, String category, String skinType,
+                   String thumbnailUrl, String brandName, String categorySlug, String skinType,
                    boolean isFlashSale, boolean isBestSeller, double rating, int reviewCount) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.price = price;
         this.originalPrice = originalPrice;
-        this.thumbnailUrl = imageUrl;
-        this.imageUrl = imageUrl;
-        this.brand = brand;
-        this.category = category;
+        this.thumbnailUrl = thumbnailUrl;
+
+        this.brand = new Brand();
+        this.brand.setName(brandName);
+
+        this.category = new Category();
+        this.category.setName(categorySlug);
+        this.category.setSlug(categorySlug);
+
         this.skinType = skinType;
         this.isFlashSale = isFlashSale;
         this.isBestSeller = isBestSeller;
@@ -167,21 +176,11 @@ public class Product implements Serializable {
     }
 
     public String getThumbnailUrl() {
-        return thumbnailUrl != null && !thumbnailUrl.isEmpty() ? thumbnailUrl : imageUrl;
+        return thumbnailUrl;
     }
 
     public void setThumbnailUrl(String thumbnailUrl) {
         this.thumbnailUrl = thumbnailUrl;
-        this.imageUrl = thumbnailUrl;
-    }
-
-    public String getImageUrl() {
-        return getThumbnailUrl();
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
-        this.thumbnailUrl = imageUrl;
     }
 
     public Integer getCategoryId() {
@@ -200,20 +199,28 @@ public class Product implements Serializable {
         this.brandId = brandId;
     }
 
-    public String getBrand() {
+    public Brand getBrand() {
         return brand;
     }
 
-    public void setBrand(String brand) {
+    public void setBrand(Brand brand) {
         this.brand = brand;
     }
 
-    public String getCategory() {
+    public String getBrandName() {
+        return brand != null && brand.getName() != null ? brand.getName() : "";
+    }
+
+    public Category getCategory() {
         return category;
     }
 
-    public void setCategory(String category) {
+    public void setCategory(Category category) {
         this.category = category;
+    }
+
+    public String getCategoryName() {
+        return category != null && category.getName() != null ? category.getName() : "";
     }
 
     public String getVolume() {
@@ -294,5 +301,13 @@ public class Product implements Serializable {
 
     public void setReviewCount(int reviewCount) {
         this.reviewCount = reviewCount;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
     }
 }

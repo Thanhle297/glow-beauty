@@ -12,8 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-import com.example.glow_beauty_mentor.Models.Brand;
-import com.example.glow_beauty_mentor.Models.Category;
 import com.example.glow_beauty_mentor.Models.Product;
 import com.example.glow_beauty_mentor.R;
 import com.google.android.material.imageview.ShapeableImageView;
@@ -22,14 +20,11 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 public class AdminProductAdapter extends RecyclerView.Adapter<AdminProductAdapter.ProductViewHolder> {
 
     private final Context context;
     private List<Product> productList;
-    private Map<Integer, String> categoryMap;
-    private Map<Integer, String> brandMap;
     private final OnProductActionListener actionListener;
 
     public interface OnProductActionListener {
@@ -48,12 +43,6 @@ public class AdminProductAdapter extends RecyclerView.Adapter<AdminProductAdapte
         notifyDataSetChanged();
     }
 
-    public void setCategoryAndBrandMaps(Map<Integer, String> categoryMap, Map<Integer, String> brandMap) {
-        this.categoryMap = categoryMap;
-        this.brandMap = brandMap;
-        notifyDataSetChanged();
-    }
-
     @NonNull
     @Override
     public ProductViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -67,22 +56,11 @@ public class AdminProductAdapter extends RecyclerView.Adapter<AdminProductAdapte
 
         holder.txtProductName.setText(product.getName() != null ? product.getName() : "");
 
-        // Brand resolution
-        String brandName = "";
-        if (brandMap != null && product.getBrandId() != null && brandMap.containsKey(product.getBrandId())) {
-            brandName = brandMap.get(product.getBrandId());
-        } else if (!TextUtils.isEmpty(product.getBrand())) {
-            brandName = product.getBrand();
-        }
+        // Tên thương hiệu và danh mục lấy từ quan hệ được nhúng trong response PostgREST.
+        String brandName = product.getBrandName();
         holder.txtProductBrand.setText("Thương hiệu: " + (TextUtils.isEmpty(brandName) ? "Chưa chọn" : brandName));
 
-        // Category resolution
-        String categoryName = "";
-        if (categoryMap != null && product.getCategoryId() != null && categoryMap.containsKey(product.getCategoryId())) {
-            categoryName = categoryMap.get(product.getCategoryId());
-        } else if (!TextUtils.isEmpty(product.getCategory())) {
-            categoryName = product.getCategory();
-        }
+        String categoryName = product.getCategoryName();
         holder.txtProductCategory.setText("Danh mục: " + (TextUtils.isEmpty(categoryName) ? "Chưa chọn" : categoryName));
 
         // Price formatting

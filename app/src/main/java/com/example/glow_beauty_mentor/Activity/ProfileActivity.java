@@ -369,7 +369,7 @@ public class ProfileActivity extends AppCompatActivity {
                     if (response.isSuccessful()) {
 
                         String publicUrl = Constants.SUPABASE_URL
-                                + "/storage/v1/object/public/avatars/" + fileName
+                                + "storage/v1/object/public/avatars/" + fileName
                                 + "?t=" + System.currentTimeMillis();
 
                         updateAvatarUrlInDatabase(publicUrl);

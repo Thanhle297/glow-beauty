@@ -16,6 +16,7 @@ import com.bumptech.glide.Glide;
 import com.example.glow_beauty_mentor.Activity.ProductDetailActivity;
 import com.example.glow_beauty_mentor.Models.Product;
 import com.example.glow_beauty_mentor.R;
+import com.example.glow_beauty_mentor.Utils.Constants;
 
 import java.text.DecimalFormat;
 import java.util.List;
@@ -46,7 +47,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
 
         // 1. Tên và thương hiệu
         holder.txtProductName.setText(product.getName());
-        holder.txtBrand.setText(product.getBrand());
+        holder.txtBrand.setText(product.getBrandName());
 
         // 2. Điểm đánh giá
         holder.txtRating.setText(" " + product.getRating() + " (" + product.getReviewCount() + ")");
@@ -77,16 +78,16 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
         if (skinType != null && !skinType.isEmpty()) {
             holder.txtSkinTypeBadge.setVisibility(View.VISIBLE);
             switch (skinType.toLowerCase()) {
-                case "oily":
+                case Constants.SKIN_TYPE_OILY:
                     holder.txtSkinTypeBadge.setText("Da dầu");
                     break;
-                case "dry":
+                case Constants.SKIN_TYPE_DRY:
                     holder.txtSkinTypeBadge.setText("Da khô");
                     break;
-                case "combination":
+                case Constants.SKIN_TYPE_COMBINATION:
                     holder.txtSkinTypeBadge.setText("Da hỗn hợp");
                     break;
-                case "sensitive":
+                case Constants.SKIN_TYPE_SENSITIVE:
                     holder.txtSkinTypeBadge.setText("Da nhạy cảm");
                     break;
                 default:
@@ -99,7 +100,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
 
         // 5. Ảnh sản phẩm bằng Glide
         Glide.with(context)
-                .load(product.getImageUrl())
+                .load(product.getThumbnailUrl())
                 .placeholder(R.drawable.bg_product_placeholder)
                 .error(R.drawable.bg_product_placeholder)
                 .into(holder.imgProduct);

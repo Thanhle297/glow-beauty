@@ -17,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.bumptech.glide.Glide;
 import com.example.glow_beauty_mentor.Models.Product;
 import com.example.glow_beauty_mentor.R;
+import com.example.glow_beauty_mentor.Utils.Constants;
 
 import java.text.DecimalFormat;
 
@@ -82,7 +83,7 @@ public class    ProductDetailActivity extends AppCompatActivity {
 
         // Tên và thương hiệu
         txtDetailProductName.setText(product.getName());
-        txtDetailBrand.setText(product.getBrand());
+        txtDetailBrand.setText(product.getBrandName());
 
         // Mô tả sản phẩm
         txtDetailDescription.setText(product.getDescription());
@@ -116,16 +117,16 @@ public class    ProductDetailActivity extends AppCompatActivity {
         if (skinType != null && !skinType.isEmpty()) {
             txtDetailSkinType.setVisibility(View.VISIBLE);
             switch (skinType.toLowerCase()) {
-                case "oily":
+                case Constants.SKIN_TYPE_OILY:
                     txtDetailSkinType.setText("Phù hợp: Da dầu");
                     break;
-                case "dry":
+                case Constants.SKIN_TYPE_DRY:
                     txtDetailSkinType.setText("Phù hợp: Da khô");
                     break;
-                case "combination":
+                case Constants.SKIN_TYPE_COMBINATION:
                     txtDetailSkinType.setText("Phù hợp: Da hỗn hợp");
                     break;
-                case "sensitive":
+                case Constants.SKIN_TYPE_SENSITIVE:
                     txtDetailSkinType.setText("Phù hợp: Da nhạy cảm");
                     break;
                 default:
@@ -138,7 +139,7 @@ public class    ProductDetailActivity extends AppCompatActivity {
 
         // Tải ảnh sản phẩm bằng Glide
         Glide.with(this)
-                .load(product.getImageUrl())
+                .load(product.getThumbnailUrl())
                 .placeholder(R.drawable.bg_product_placeholder)
                 .error(R.drawable.bg_product_placeholder)
                 .into(imgProductLarge);

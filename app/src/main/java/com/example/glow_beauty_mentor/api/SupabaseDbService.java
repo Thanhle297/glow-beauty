@@ -108,7 +108,7 @@ public interface SupabaseDbService {
         @Query("select") String selectFields,
         @Query("is_flash_sale") String isFlashSaleFilter,
         @Query("is_best_seller") String isBestSellerFilter,
-        @Query("category") String categoryFilter,
+        @Query("category_id") String categoryIdFilter,
         @Query("skin_type") String skinTypeFilter
     );
 
@@ -134,25 +134,11 @@ public interface SupabaseDbService {
         @Body ProductRequest request
     );
 
-    @POST("rest/v1/products")
-    Call<Void> createProduct(
-        @Header("Authorization") String authHeader,
-        @Header("Prefer") String prefer,
-        @Body Product product
-    );
-
     @PATCH("rest/v1/products")
     Call<Void> updateProduct(
         @Header("Authorization") String authHeader,
         @Query("id") String idFilter,
         @Body ProductRequest request
-    );
-
-    @PATCH("rest/v1/products")
-    Call<Void> updateProduct(
-        @Header("Authorization") String authHeader,
-        @Query("id") String idFilter,
-        @Body Product product
     );
 
     @DELETE("rest/v1/products")

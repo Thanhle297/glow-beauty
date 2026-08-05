@@ -39,6 +39,7 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import okhttp3.MediaType;
@@ -253,7 +254,7 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
 
         if (currentProduct.getCategoryId() != null && categoryList != null) {
             for (int i = 0; i < categoryList.size(); i++) {
-                if (categoryList.get(i).getId() == currentProduct.getCategoryId()) {
+                if (Objects.equals(categoryList.get(i).getId(), currentProduct.getCategoryId())) {
                     spinnerCategory.setSelection(i);
                     break;
                 }
@@ -262,20 +263,36 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
 
         if (currentProduct.getBrandId() != null && brandList != null) {
             for (int i = 0; i < brandList.size(); i++) {
-                if (brandList.get(i).getId() == currentProduct.getBrandId()) {
+                if (Objects.equals(brandList.get(i).getId(), currentProduct.getBrandId())) {
                     spinnerBrand.setSelection(i);
                     break;
                 }
             }
         }
 
-        if (!TextUtils.isEmpty(currentProduct.getSkinType())) {
-            for (int i = 0; i < skinTypeList.size(); i++) {
-                if (skinTypeList.get(i).equalsIgnoreCase(currentProduct.getSkinType())) {
-                    spinnerSkinType.setSelection(i);
-                    break;
-                }
-            }
+        spinnerSkinType.setSelection(getSkinTypePosition(currentProduct.getSkinType()));
+    }
+
+    private int getSkinTypePosition(String skinType) {
+        if (Constants.SKIN_TYPE_OILY.equalsIgnoreCase(skinType)) return 1;
+        if (Constants.SKIN_TYPE_DRY.equalsIgnoreCase(skinType)) return 2;
+        if (Constants.SKIN_TYPE_COMBINATION.equalsIgnoreCase(skinType)) return 3;
+        if (Constants.SKIN_TYPE_SENSITIVE.equalsIgnoreCase(skinType)) return 4;
+        return 0;
+    }
+
+    private String getSelectedSkinTypeValue() {
+        switch (spinnerSkinType.getSelectedItemPosition()) {
+            case 1:
+                return Constants.SKIN_TYPE_OILY;
+            case 2:
+                return Constants.SKIN_TYPE_DRY;
+            case 3:
+                return Constants.SKIN_TYPE_COMBINATION;
+            case 4:
+                return Constants.SKIN_TYPE_SENSITIVE;
+            default:
+                return Constants.SKIN_TYPE_ALL;
         }
     }
 
@@ -319,7 +336,7 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
                     btnSelectImage.setText("Chọn ảnh từ máy");
 
                     if (response.isSuccessful()) {
-                        uploadedThumbnailUrl = Constants.SUPABASE_URL + "/storage/v1/object/public/product-images/" + filePath;
+                        uploadedThumbnailUrl = Constants.SUPABASE_URL + "storage/v1/object/public/product-images/" + filePath;
                         Glide.with(AdminAddEditProductActivity.this)
                                 .load(uploadedThumbnailUrl)
                                 .placeholder(R.drawable.bg_product_placeholder)
@@ -368,27 +385,44 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
             return;
         }
 
-        double price = Double.parseDouble(priceStr);
-        double originalPrice = TextUtils.isEmpty(originalPriceStr) ? price : Double.parseDouble(originalPriceStr);
-        int stock = TextUtils.isEmpty(stockStr) ? 10 : Integer.parseInt(stockStr);
+        double price;
+        double originalPrice;
+        int stock;
+        try {
+            price = Double.parseDouble(priceStr);
+            originalPrice = TextUtils.isEmpty(originalPriceStr) ? price : Double.parseDouble(originalPriceStr);
+            stock = TextUtils.isEmpty(stockStr) ? 10 : Integer.parseInt(stockStr);
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Giá hoặc số lượng tồn kho không hợp lệ", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (price <= 0) {
+            edtProductPrice.setError("Giá bán phải lớn hơn 0");
+            return;
+        }
+        if (originalPrice < price) {
+            edtProductOriginalPrice.setError("Giá gốc không được nhỏ hơn giá bán");
+            return;
+        }
+        if (stock < 0) {
+            edtProductStock.setError("Số lượng tồn kho không được âm");
+            return;
+        }
 
         Integer categoryId = null;
-        String categoryName = null;
         if (spinnerCategory.getSelectedItem() instanceof Category) {
             Category selectedCategory = (Category) spinnerCategory.getSelectedItem();
             categoryId = selectedCategory.getId();
-            categoryName = selectedCategory.getSlug();
         }
 
         Integer brandId = null;
-        String brandName = null;
         if (spinnerBrand.getSelectedItem() instanceof Brand) {
             Brand selectedBrand = (Brand) spinnerBrand.getSelectedItem();
             brandId = selectedBrand.getId();
-            brandName = selectedBrand.getName();
         }
 
-        String skinType = spinnerSkinType.getSelectedItem() != null ? spinnerSkinType.getSelectedItem().toString() : "Mọi loại da";
+        String skinType = getSelectedSkinTypeValue();
 
         ProductRequest request = new ProductRequest();
         request.setName(name);
@@ -405,9 +439,6 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
         request.setBrandId(brandId);
         request.setActive(cbIsActive.isChecked());
         request.setBestSeller(cbIsBestSeller.isChecked());
-        request.setFlashSale(false);
-        request.setRating(5.0);
-        request.setReviewCount(0);
 
         if (!TextUtils.isEmpty(uploadedThumbnailUrl)) {
             request.setThumbnailUrl(uploadedThumbnailUrl);

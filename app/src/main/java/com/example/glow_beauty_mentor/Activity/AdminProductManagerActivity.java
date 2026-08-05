@@ -17,8 +17,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.glow_beauty_mentor.Adapter.AdminProductAdapter;
-import com.example.glow_beauty_mentor.Models.Brand;
-import com.example.glow_beauty_mentor.Models.Category;
 import com.example.glow_beauty_mentor.Models.Product;
 import com.example.glow_beauty_mentor.R;
 import com.example.glow_beauty_mentor.Utils.Constants;
@@ -28,9 +26,7 @@ import com.example.glow_beauty_mentor.api.SupabaseDbService;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -49,9 +45,6 @@ public class AdminProductManagerActivity extends AppCompatActivity implements Ad
     private List<Product> fullProductList = new ArrayList<>();
     private SupabaseDbService dbService;
     private String token;
-
-    private final Map<Integer, String> categoryMap = new HashMap<>();
-    private final Map<Integer, String> brandMap = new HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,7 +66,7 @@ public class AdminProductManagerActivity extends AppCompatActivity implements Ad
     @Override
     protected void onResume() {
         super.onResume();
-        loadCategoriesAndBrands();
+        loadProducts();
     }
 
     private void initViews() {
@@ -113,59 +106,13 @@ public class AdminProductManagerActivity extends AppCompatActivity implements Ad
         });
     }
 
-    private void loadCategoriesAndBrands() {
-        String authHeader = "Bearer " + token;
-
-        // Fetch categories first
-        dbService.getCategories(authHeader, "*", "id.asc").enqueue(new Callback<List<Category>>() {
-            @Override
-            public void onResponse(Call<List<Category>> call, Response<List<Category>> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    categoryMap.clear();
-                    for (Category cat : response.body()) {
-                        categoryMap.put(cat.getId(), cat.getName());
-                    }
-                }
-                loadBrands();
-            }
-
-            @Override
-            public void onFailure(Call<List<Category>> call, Throwable t) {
-                loadBrands();
-            }
-        });
-    }
-
-    private void loadBrands() {
-        String authHeader = "Bearer " + token;
-
-        dbService.getBrands(authHeader, "*", "id.asc").enqueue(new Callback<List<Brand>>() {
-            @Override
-            public void onResponse(Call<List<Brand>> call, Response<List<Brand>> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    brandMap.clear();
-                    for (Brand b : response.body()) {
-                        brandMap.put(b.getId(), b.getName());
-                    }
-                }
-                adapter.setCategoryAndBrandMaps(categoryMap, brandMap);
-                loadProducts();
-            }
-
-            @Override
-            public void onFailure(Call<List<Brand>> call, Throwable t) {
-                adapter.setCategoryAndBrandMaps(categoryMap, brandMap);
-                loadProducts();
-            }
-        });
-    }
-
     private void loadProducts() {
         progressBar.setVisibility(View.VISIBLE);
         layoutEmpty.setVisibility(View.GONE);
 
         String authHeader = "Bearer " + token;
-        dbService.getProducts(authHeader, "*", "id.desc").enqueue(new Callback<List<Product>>() {
+        dbService.getProducts(authHeader, Constants.PRODUCT_SELECT_WITH_RELATIONS,
+                "id.desc").enqueue(new Callback<List<Product>>() {
             @Override
             public void onResponse(Call<List<Product>> call, Response<List<Product>> response) {
                 progressBar.setVisibility(View.GONE);
@@ -199,8 +146,8 @@ public class AdminProductManagerActivity extends AppCompatActivity implements Ad
 
         for (Product product : fullProductList) {
             boolean nameMatch = product.getName() != null && product.getName().toLowerCase().contains(lowerQuery);
-            boolean brandMatch = product.getBrand() != null && product.getBrand().toLowerCase().contains(lowerQuery);
-            boolean categoryMatch = product.getCategory() != null && product.getCategory().toLowerCase().contains(lowerQuery);
+            boolean brandMatch = product.getBrandName().toLowerCase().contains(lowerQuery);
+            boolean categoryMatch = product.getCategoryName().toLowerCase().contains(lowerQuery);
 
             if (nameMatch || brandMatch || categoryMatch) {
                 filteredList.add(product);
