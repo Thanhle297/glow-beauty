@@ -236,7 +236,11 @@ public class ProfileActivity extends AppCompatActivity {
             txtProfileRole.setBackgroundResource(R.drawable.bg_category);
             txtProfileRole.setBackgroundTintList(getColorStateList(R.color.rose_gold));
         } else if ("admin".equalsIgnoreCase(role)) {
-            txtProfileRole.setText("Quản trị viên (Admin)");
+            txtProfileRole.setText("Quản trị viên (Admin) ➔ Bấm để vào Bảng điều khiển");
+            txtProfileRole.setOnClickListener(v -> {
+                Intent adminIntent = new Intent(ProfileActivity.this, AdminDashboardActivity.class);
+                startActivity(adminIntent);
+            });
         } else {
             txtProfileRole.setText("Khách hàng (Customer)");
         }
@@ -359,21 +363,30 @@ public class ProfileActivity extends AppCompatActivity {
             String authHeader = "Bearer " + token;
 
             // Gọi API tải lên bucket 'avatars'
-            storageService.uploadAvatar(authHeader, "avatars", fileName, requestBody).enqueue(new Callback<UploadResponse>() {
+            storageService.uploadAvatar(authHeader, "true", "3600", "avatars", fileName, requestBody).enqueue(new Callback<UploadResponse>() {
                 @Override
                 public void onResponse(@NonNull Call<UploadResponse> call, @NonNull Response<UploadResponse> response) {
                     if (response.isSuccessful()) {
 
                         String publicUrl = Constants.SUPABASE_URL
-                                + "/storage/v1/object/public/avatars/" + fileName;
+                                + "/storage/v1/object/public/avatars/" + fileName
+                                + "?t=" + System.currentTimeMillis();
 
                         updateAvatarUrlInDatabase(publicUrl);
 
                     } else {
 
                         showLoading(false);
-
-                        showToast("Tải ảnh lên Storage thất bại (HTTP " + response.code() + ")");
+                        String errorMsg = "";
+                        try {
+                            if (response.errorBody() != null) {
+                                errorMsg = response.errorBody().string();
+                            }
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        }
+                        android.util.Log.e("ProfileActivity", "Upload Storage error (" + response.code() + "): " + errorMsg);
+                        showToast("Tải ảnh lên Storage thất bại (HTTP " + response.code() + "): " + errorMsg);
 
                     }
                 }
@@ -381,6 +394,7 @@ public class ProfileActivity extends AppCompatActivity {
                 @Override
                 public void onFailure(@NonNull Call<UploadResponse> call, @NonNull Throwable t) {
                     showLoading(false);
+                    android.util.Log.e("ProfileActivity", "Upload Storage failure", t);
                     showToast("Lỗi kết nối khi tải ảnh: " + t.getMessage());
                 }
             });

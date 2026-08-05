@@ -38,7 +38,7 @@ public class LoginActivity extends AppCompatActivity {
     private TextView btnGoToRegister;
     private boolean isPasswordVisible = false;
 
-    // Khai báo đối tượng SupabaseAPI (Retrofit)
+    // Khai báo đối tượng SupabaseAPI (Retrofit)E
     private SupabaseAPI supabaseAPI;
 
     @Override
@@ -48,7 +48,8 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_login);
 
         // Tránh tràn viền đè nội dung hệ thống
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content),
+                (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;

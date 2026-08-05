@@ -15,8 +15,10 @@ public interface SupabaseStorageService {
     @POST("storage/v1/object/{bucket}/{path}")
     Call<UploadResponse> uploadAvatar(
         @Header("Authorization") String authHeader, // Bearer <user_token>
+        @Header("x-upsert") String upsert,          // Header "true" để ghi đè file cũ nếu đã tồn tại
+        @Header("cache-control") String cacheControl,// Thiết lập Cache-Control cho file
         @Path("bucket") String bucket,              // "avatars"
-        @Path("path") String path,                  // Tên file lưu trên server (vd: "user_uuid_123.jpg")
+        @Path(value = "path", encoded = true) String path, // Giữ nguyên dấu '/' trong đường dẫn file
         @Body RequestBody file                      // Nội dung file dạng nhị phân
     );
 }

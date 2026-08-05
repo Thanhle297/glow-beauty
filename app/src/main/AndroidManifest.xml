@@ -59,10 +59,29 @@
                     android:scheme="glowbeauty"
                     android:host="auth"/>
             </intent-filter>
-
         </activity>
 
+        <!-- ProductDetailActivity hiển thị chi tiết thông tin của sản phẩm -->
+        <activity
+            android:name=".Activity.ProductDetailActivity"
+            android:exported="false" />
 
+        <!-- Các Activity Quản trị Admin (CRUD) -->
+        <activity
+            android:name=".Activity.AdminDashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AdminProductManagerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AdminAddEditProductActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AdminCategoryManagerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AdminBrandManagerActivity"
+            android:exported="false" />
 
     </application>
 

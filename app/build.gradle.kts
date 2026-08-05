@@ -29,6 +29,16 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    sourceSets {
+        getByName("main") {
+            res.srcDirs(
+                "src/main/res-layouts/common",
+                "src/main/res-layouts/customer",
+                "src/main/res-layouts/admin",
+                "src/main/res"
+            )
+        }
+    }
 }
 
 dependencies {

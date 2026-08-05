@@ -1,7 +1,6 @@
 package com.example.glow_beauty_mentor;
 
 import android.content.Intent;
-import android.graphics.Paint;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
@@ -19,14 +18,20 @@ import androidx.cardview.widget.CardView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.example.glow_beauty_mentor.Adapter.ProductAdapter;
+import com.example.glow_beauty_mentor.Models.Product;
 import com.example.glow_beauty_mentor.Models.Profile;
 import com.example.glow_beauty_mentor.api.RetrofitClient;
 import com.example.glow_beauty_mentor.api.SupabaseDbService;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
-import com.bumptech.glide.Glide;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import retrofit2.Call;
@@ -51,15 +56,17 @@ public class MainActivity extends AppCompatActivity {
     private CardView cardSkinMentor;
     private AppCompatButton btnStartSkinAnalysis;
     
-    // Flash Sale Section
+    // Flash Sale Section & Best Sellers Section (Đã nâng cấp lên RecyclerView)
     private TextView btnViewAllFlashSale;
     private TextView txtHour, txtMinute, txtSecond;
-    private TextView txtOriginalPriceFlash1, txtOriginalPriceFlash2, txtOriginalPriceFlash3;
-    private CardView cardProductFlash1, cardProductFlash2, cardProductFlash3;
-    
-    // Best Sellers Section
     private TextView btnViewAllBestSellers;
-    private CardView cardBestSeller1, cardBestSeller2, cardBestSeller3, cardBestSeller4;
+
+    private RecyclerView rvFlashSale;
+    private RecyclerView rvBestSellers;
+    private ProductAdapter flashSaleAdapter;
+    private ProductAdapter bestSellerAdapter;
+    private final List<Product> flashSaleProducts = new ArrayList<>();
+    private final List<Product> bestSellerProducts = new ArrayList<>();
     
     // Bottom Navigation Bar
     private BottomNavigationView bottomNavigation;
@@ -80,7 +87,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // Kiểm tra session đăng nhập
-        com.example.glow_beauty_mentor.Utils.SessionManager sessionManager = 
+        com.example.glow_beauty_mentor.Utils.SessionManager sessionManager =
             new com.example.glow_beauty_mentor.Utils.SessionManager(this);
         if (!sessionManager.isLoggedIn()) {
             Intent intent = new Intent(this, com.example.glow_beauty_mentor.Activity.LoginActivity.class);
@@ -93,8 +100,11 @@ public class MainActivity extends AppCompatActivity {
         // 2. Gọi hàm ánh xạ các View từ XML sang Java
         initViews();
 
-        // 3. Cài đặt các sự kiện Click (Listeners) giả lập chức năng demo
+        // 3. Cài đặt các sự kiện Click (Listeners)
         setupClickListeners();
+
+        // 4. Tải danh sách sản phẩm động từ API hoặc Mock nếu lỗi
+        loadProductsData();
     }
 
     @Override
@@ -105,7 +115,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadUserData() {
-        com.example.glow_beauty_mentor.Utils.SessionManager sessionManager = 
+        com.example.glow_beauty_mentor.Utils.SessionManager sessionManager =
             new com.example.glow_beauty_mentor.Utils.SessionManager(this);
         if (sessionManager.isLoggedIn()) {
             String token = sessionManager.getAccessToken();
@@ -177,40 +187,102 @@ public class MainActivity extends AppCompatActivity {
         txtHour = findViewById(R.id.txtHour);
         txtMinute = findViewById(R.id.txtMinute);
         txtSecond = findViewById(R.id.txtSecond);
-        txtOriginalPriceFlash1 = findViewById(R.id.txtOriginalPriceFlash1);
-        txtOriginalPriceFlash2 = findViewById(R.id.txtOriginalPriceFlash2);
-        txtOriginalPriceFlash3 = findViewById(R.id.txtOriginalPriceFlash3);
-        cardProductFlash1 = findViewById(R.id.cardProductFlash1);
-        cardProductFlash2 = findViewById(R.id.cardProductFlash2);
-        cardProductFlash3 = findViewById(R.id.cardProductFlash3);
 
         // Best Sellers Section
         btnViewAllBestSellers = findViewById(R.id.btnViewAllBestSellers);
-        cardBestSeller1 = findViewById(R.id.cardBestSeller1);
-        cardBestSeller2 = findViewById(R.id.cardBestSeller2);
-        cardBestSeller3 = findViewById(R.id.cardBestSeller3);
-        cardBestSeller4 = findViewById(R.id.cardBestSeller4);
+
+        // Khởi tạo các RecyclerView và Adapter
+        rvFlashSale = findViewById(R.id.rvFlashSale);
+        rvBestSellers = findViewById(R.id.rvBestSellers);
+
+        // Cài đặt rvFlashSale nằm ngang
+        rvFlashSale.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        flashSaleAdapter = new ProductAdapter(this, flashSaleProducts);
+        rvFlashSale.setAdapter(flashSaleAdapter);
+
+        // Cài đặt rvBestSellers dạng lưới 2 cột
+        rvBestSellers.setLayoutManager(new GridLayoutManager(this, 2));
+        bestSellerAdapter = new ProductAdapter(this, bestSellerProducts);
+        // Ngăn RecyclerView tự cuộn, NestedScrollView sẽ xử lý việc cuộn chính
+        rvBestSellers.setNestedScrollingEnabled(false);
+        rvBestSellers.setAdapter(bestSellerAdapter);
 
         // Bottom Navigation Bar
         bottomNavigation = findViewById(R.id.bottomNavigation);
-
-        // Áp dụng gạch ngang cho giá gốc Flash Sale
-        applyStrikeThrough();
     }
 
     /**
-     * Hàm áp dụng định dạng gạch ngang cho TextView giá gốc của Flash Sale
+     * Tải danh sách sản phẩm động từ API của Supabase
+     * Trong trường hợp API gặp lỗi hoặc chưa seed dữ liệu, sẽ kích hoạt dữ liệu mock dự phòng
      */
-    private void applyStrikeThrough() {
-        if (txtOriginalPriceFlash1 != null) {
-            txtOriginalPriceFlash1.setPaintFlags(txtOriginalPriceFlash1.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-        }
-        if (txtOriginalPriceFlash2 != null) {
-            txtOriginalPriceFlash2.setPaintFlags(txtOriginalPriceFlash2.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-        }
-        if (txtOriginalPriceFlash3 != null) {
-            txtOriginalPriceFlash3.setPaintFlags(txtOriginalPriceFlash3.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-        }
+    private void loadProductsData() {
+        com.example.glow_beauty_mentor.Utils.SessionManager sessionManager =
+            new com.example.glow_beauty_mentor.Utils.SessionManager(this);
+        String token = sessionManager.getAccessToken();
+        String authHeader = "Bearer " + token;
+
+        SupabaseDbService dbService = RetrofitClient.getClient().create(SupabaseDbService.class);
+
+        // 1. Tải sản phẩm Flash Sale
+        dbService.getProducts(authHeader, "*", "eq.true", null, null, null).enqueue(new Callback<List<Product>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<Product>> call, @NonNull Response<List<Product>> response) {
+                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                    flashSaleProducts.clear();
+                    flashSaleProducts.addAll(response.body());
+                    flashSaleAdapter.notifyDataSetChanged();
+                } else {
+                    setupMockFlashSaleProducts();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<Product>> call, @NonNull Throwable t) {
+                setupMockFlashSaleProducts();
+            }
+        });
+
+        // 2. Tải sản phẩm Bán Chạy Nhất (Best Sellers)
+        dbService.getProducts(authHeader, "*", null, "eq.true", null, null).enqueue(new Callback<List<Product>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<Product>> call, @NonNull Response<List<Product>> response) {
+                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                    bestSellerProducts.clear();
+                    bestSellerProducts.addAll(response.body());
+                    bestSellerAdapter.notifyDataSetChanged();
+                } else {
+                    setupMockBestSellerProducts();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<Product>> call, @NonNull Throwable t) {
+                setupMockBestSellerProducts();
+            }
+        });
+    }
+
+    /**
+     * Dữ liệu mẫu dự phòng cho Flash Sale
+     */
+    private void setupMockFlashSaleProducts() {
+        flashSaleProducts.clear();
+        flashSaleProducts.add(new Product(1, "Tinh Chất Trị Mụn BHA 2%", "Tinh chất hỗ trợ giảm mụn, tẩy tế bào chết hóa học sâu dưới lỗ chân lông giúp làm sạch bã nhờn, se khít lỗ chân lông hiệu quả.", 249000, 390000, "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?q=80&w=300&auto=format&fit=crop", "Paula's Choice", "skincare", "oily", true, false, 4.8, 120));
+        flashSaleProducts.add(new Product(2, "Kem Dưỡng Ẩm Ultra Facial Cream", "Kem dưỡng ẩm chuyên sâu cung cấp nước suốt 24h cho làn da mềm mịn, giảm tình trạng bong tróc và khô ráp.", 680000, 850000, "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?q=80&w=300&auto=format&fit=crop", "Kiehl's", "skincare", "dry", true, false, 4.9, 85));
+        flashSaleProducts.add(new Product(3, "Son Kem Lỳ Rouge Velvet Lipstick", "Son kem lỳ mịn mượt như nhung, màu sắc thời thượng, lâu trôi lên tới 12 giờ liên tục mà không gây khô môi.", 168000, 280000, "https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=300&auto=format&fit=crop", "Bourjois", "lipstick", "all", true, false, 4.7, 340));
+        flashSaleAdapter.notifyDataSetChanged();
+    }
+
+    /**
+     * Dữ liệu mẫu dự phòng cho Best Sellers
+     */
+    private void setupMockBestSellerProducts() {
+        bestSellerProducts.clear();
+        bestSellerProducts.add(new Product(4, "Kem Chống Nắng Anthelios XL", "Kem chống nắng kiểm soát dầu vượt trội, bảo vệ da khỏi tia UVA/UVB với chỉ số SPF 50+ cực cao, phù hợp cho da dầu mụn nhạy cảm.", 359000, 450000, "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?q=80&w=300&auto=format&fit=crop", "La Roche-Posay", "skincare", "oily", false, true, 4.9, 1250));
+        bestSellerProducts.add(new Product(5, "Nước Tẩy Trang Sensibio H2O", "Nước tẩy trang dịu nhẹ cho mọi loại da, đặc biệt là da nhạy cảm. Giúp làm sạch bụi bẩn và lớp trang điểm mà không cần rửa lại với nước.", 395000, 480000, "https://images.unsplash.com/photo-1556229174-5e42a09e45af?q=80&w=300&auto=format&fit=crop", "Bioderma", "skincare", "sensitive", false, true, 4.8, 850));
+        bestSellerProducts.add(new Product(6, "Serum Hyaluronic Acid (HA) Cấp Nước", "Tinh chất cấp ẩm chuyên sâu, chứa hàm lượng lớn HA giúp làn da căng bóng mịn màng, hỗ trợ giảm nếp nhăn li ti.", 290000, 390000, "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=300&auto=format&fit=crop", "L'Oreal", "skincare", "combination", false, true, 4.9, 420));
+        bestSellerProducts.add(new Product(7, "Mặt Nạ Giấy Nhau Thai Cừu", "Mặt nạ phục hồi da hư tổn, làm dịu da tức thì sau điều trị mụn hoặc laser, mang lại làn da trắng sáng mịn màng.", 45000, 60000, "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?q=80&w=300&auto=format&fit=crop", "Rwine Beauty", "skincare", "all", false, true, 4.7, 98));
+        bestSellerAdapter.notifyDataSetChanged();
     }
 
     /**
@@ -248,16 +320,9 @@ public class MainActivity extends AppCompatActivity {
 
         // Flash Sale Section
         btnViewAllFlashSale.setOnClickListener(v -> showToast("Xem toàn bộ sản phẩm Flash Sale đang diễn ra"));
-        cardProductFlash1.setOnClickListener(v -> showToast("Chi tiết sản phẩm: Tinh Chất Trị Mụn BHA"));
-        cardProductFlash2.setOnClickListener(v -> showToast("Chi tiết sản phẩm: Kem Dưỡng Ẩm Ultra Facial"));
-        cardProductFlash3.setOnClickListener(v -> showToast("Chi tiết sản phẩm: Son Kem Lỳ Rouge Velvet"));
 
         // Best Sellers Section
         btnViewAllBestSellers.setOnClickListener(v -> showToast("Xem danh sách toàn bộ Sản phẩm Bán chạy nhất"));
-        cardBestSeller1.setOnClickListener(v -> showToast("Chi tiết sản phẩm: Kem Chống Nắng La Roche-Posay"));
-        cardBestSeller2.setOnClickListener(v -> showToast("Chi tiết sản phẩm: Nước Tẩy Trang Bioderma"));
-        cardBestSeller3.setOnClickListener(v -> showToast("Chi tiết sản phẩm: Serum Hyaluronic Acid (HA) cấp ẩm"));
-        cardBestSeller4.setOnClickListener(v -> showToast("Chi tiết sản phẩm: Mặt Nạ Giấy Nhau Thai Cừu"));
 
         // Bottom Navigation Bar Listener (Sự kiện chuyển đổi Tab dưới đáy màn hình)
         bottomNavigation.setOnItemSelectedListener(new NavigationBarView.OnItemSelectedListener() {
