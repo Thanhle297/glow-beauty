@@ -141,7 +141,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         String select = "*";
         String orderIdFilter = "eq." + orderId;
 
-        orderCall = dbService.getOrders(authHeader, select, orderIdFilter, null);
+        orderCall = dbService.getOrderById(authHeader, select, orderIdFilter);
         orderCall.enqueue(new Callback<List<Order>>() {
             @Override
             public void onResponse(Call<List<Order>> call, Response<List<Order>> response) {
@@ -169,7 +169,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         String select = "*";
         String orderIdFilter = "eq." + orderId;
 
-        orderItemsCall = dbService.getOrderItems(authHeader, select, orderIdFilter, null);
+        orderItemsCall = dbService.getOrderItems(authHeader, select, orderIdFilter, "created_at.asc");
         orderItemsCall.enqueue(new Callback<List<OrderItem>>() {
             @Override
             public void onResponse(Call<List<OrderItem>> call, Response<List<OrderItem>> response) {
