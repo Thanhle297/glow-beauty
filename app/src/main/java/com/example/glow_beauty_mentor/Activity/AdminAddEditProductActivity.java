@@ -129,7 +129,9 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
         cbIsActive = findViewById(R.id.cbIsActive);
         cbIsBestSeller = findViewById(R.id.cbIsBestSeller);
 
-        txtFormTitle.setText(isEditMode ? "Cập Nhật Sản Phẩm" : "Thêm Sản Phẩm Mới");
+        txtFormTitle.setText(isEditMode
+                ? R.string.admin_product_form_edit
+                : R.string.admin_product_form_new);
     }
 
     private void setupSkinTypeSpinner() {
@@ -314,7 +316,8 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
             }
 
             btnSelectImage.setEnabled(false);
-            btnSelectImage.setText("Đang tải ảnh...");
+            btnSaveProduct.setEnabled(false);
+            btnSelectImage.setText(R.string.admin_uploading_image);
 
             String fileName = "prod_" + System.currentTimeMillis() + ".jpg";
             String filePath = "products/" + fileName;
@@ -333,7 +336,8 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
                 @Override
                 public void onResponse(Call<UploadResponse> call, Response<UploadResponse> response) {
                     btnSelectImage.setEnabled(true);
-                    btnSelectImage.setText("Chọn ảnh từ máy");
+                    btnSaveProduct.setEnabled(true);
+                    btnSelectImage.setText(R.string.admin_select_image);
 
                     if (response.isSuccessful()) {
                         uploadedThumbnailUrl = Constants.SUPABASE_URL + "storage/v1/object/public/product-images/" + filePath;
@@ -351,7 +355,8 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
                 @Override
                 public void onFailure(Call<UploadResponse> call, Throwable t) {
                     btnSelectImage.setEnabled(true);
-                    btnSelectImage.setText("Chọn ảnh từ máy");
+                    btnSaveProduct.setEnabled(true);
+                    btnSelectImage.setText(R.string.admin_select_image);
                     Toast.makeText(AdminAddEditProductActivity.this, "Lỗi mạng upload ảnh: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
@@ -445,7 +450,7 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
         }
 
         btnSaveProduct.setEnabled(false);
-        btnSaveProduct.setText("Đang lưu...");
+        btnSaveProduct.setText(R.string.admin_saving);
 
         String authHeader = "Bearer " + token;
 
@@ -455,7 +460,7 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
                 @Override
                 public void onResponse(Call<Void> call, Response<Void> response) {
                     btnSaveProduct.setEnabled(true);
-                    btnSaveProduct.setText("Lưu sản phẩm");
+                    btnSaveProduct.setText(R.string.admin_save);
                     if (response.isSuccessful()) {
                         Toast.makeText(AdminAddEditProductActivity.this, "Cập nhật sản phẩm thành công!", Toast.LENGTH_SHORT).show();
                         finish();
@@ -469,7 +474,7 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
                 @Override
                 public void onFailure(Call<Void> call, Throwable t) {
                     btnSaveProduct.setEnabled(true);
-                    btnSaveProduct.setText("Lưu sản phẩm");
+                    btnSaveProduct.setText(R.string.admin_save);
                     Toast.makeText(AdminAddEditProductActivity.this, "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
@@ -478,7 +483,7 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
                 @Override
                 public void onResponse(Call<Void> call, Response<Void> response) {
                     btnSaveProduct.setEnabled(true);
-                    btnSaveProduct.setText("Lưu sản phẩm");
+                    btnSaveProduct.setText(R.string.admin_save);
                     if (response.isSuccessful()) {
                         Toast.makeText(AdminAddEditProductActivity.this, "Thêm mới sản phẩm thành công!", Toast.LENGTH_SHORT).show();
                         finish();
@@ -492,7 +497,7 @@ public class AdminAddEditProductActivity extends AppCompatActivity {
                 @Override
                 public void onFailure(Call<Void> call, Throwable t) {
                     btnSaveProduct.setEnabled(true);
-                    btnSaveProduct.setText("Lưu sản phẩm");
+                    btnSaveProduct.setText(R.string.admin_save);
                     Toast.makeText(AdminAddEditProductActivity.this, "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });

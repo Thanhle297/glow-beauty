@@ -58,17 +58,26 @@ public class AdminProductAdapter extends RecyclerView.Adapter<AdminProductAdapte
 
         // Tên thương hiệu và danh mục lấy từ quan hệ được nhúng trong response PostgREST.
         String brandName = product.getBrandName();
-        holder.txtProductBrand.setText("Thương hiệu: " + (TextUtils.isEmpty(brandName) ? "Chưa chọn" : brandName));
+        String displayBrand = TextUtils.isEmpty(brandName)
+                ? context.getString(R.string.admin_value_not_selected)
+                : brandName;
+        holder.txtProductBrand.setText(context.getString(R.string.admin_label_brand, displayBrand));
 
         String categoryName = product.getCategoryName();
-        holder.txtProductCategory.setText("Danh mục: " + (TextUtils.isEmpty(categoryName) ? "Chưa chọn" : categoryName));
+        String displayCategory = TextUtils.isEmpty(categoryName)
+                ? context.getString(R.string.admin_value_not_selected)
+                : categoryName;
+        holder.txtProductCategory.setText(context.getString(R.string.admin_label_category, displayCategory));
 
         // Price formatting
         NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
         holder.txtProductPrice.setText(currencyFormat.format(product.getPrice()));
 
         // Stock quantity
-        holder.txtProductStock.setText("Kho: " + product.getStockQuantity());
+        holder.txtProductStock.setText(context.getString(
+                R.string.admin_label_stock,
+                product.getStockQuantity()
+        ));
 
         // Thumbnail Image
         String imageUrl = product.getThumbnailUrl();

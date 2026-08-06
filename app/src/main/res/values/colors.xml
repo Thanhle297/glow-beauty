@@ -19,4 +19,27 @@
     <color name="text_hint">#B0B0B0</color> <!-- Chữ gợi ý tìm kiếm -->
     <color name="status_green">#4CAF50</color>
     <color name="status_red">#F44336</color>
+
+    <!-- Hệ màu dành cho không gian quản trị -->
+    <color name="admin_background">#F7F5FA</color>
+    <color name="admin_surface">#FFFFFFFF</color>
+    <color name="admin_surface_muted">#F1EDF5</color>
+    <color name="admin_header_start">#2B173F</color>
+    <color name="admin_header_end">#56306F</color>
+    <color name="admin_primary">#6A3A82</color>
+    <color name="admin_primary_dark">#4D275F</color>
+    <color name="admin_primary_container">#EFE5F4</color>
+    <color name="admin_accent">#B84F73</color>
+    <color name="admin_text_primary">#241B2B</color>
+    <color name="admin_text_secondary">#6F6576</color>
+    <color name="admin_text_muted">#918897</color>
+    <color name="admin_border">#E5DEE9</color>
+    <color name="admin_success">#286442</color>
+    <color name="admin_success_container">#DDF2E5</color>
+    <color name="admin_info">#3F5F87</color>
+    <color name="admin_info_container">#E4EDF7</color>
+    <color name="admin_warning">#835500</color>
+    <color name="admin_warning_container">#FFF0D0</color>
+    <color name="admin_danger">#A93636</color>
+    <color name="admin_danger_container">#FBE4E4</color>
 </resources>

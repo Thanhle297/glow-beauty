@@ -26,6 +26,7 @@ import com.example.glow_beauty_mentor.api.RetrofitClient;
 import com.example.glow_beauty_mentor.api.SupabaseDbService;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -142,12 +143,12 @@ public class AdminCategoryManagerActivity extends AppCompatActivity implements A
             return;
         }
 
-        String lowerQuery = query.trim().toLowerCase();
+        String lowerQuery = query.trim().toLowerCase(Locale.ROOT);
         List<Category> filteredList = new ArrayList<>();
 
         for (Category category : fullCategoryList) {
-            boolean nameMatch = category.getName() != null && category.getName().toLowerCase().contains(lowerQuery);
-            boolean slugMatch = category.getSlug() != null && category.getSlug().toLowerCase().contains(lowerQuery);
+            boolean nameMatch = category.getName() != null && category.getName().toLowerCase(Locale.ROOT).contains(lowerQuery);
+            boolean slugMatch = category.getSlug() != null && category.getSlug().toLowerCase(Locale.ROOT).contains(lowerQuery);
 
             if (nameMatch || slugMatch) {
                 filteredList.add(category);
@@ -160,39 +161,37 @@ public class AdminCategoryManagerActivity extends AppCompatActivity implements A
 
     private void showAddEditCategoryDialog(Category categoryToEdit) {
         boolean isEdit = categoryToEdit != null;
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_admin_entity, null);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(isEdit ? "Cập Nhật Danh Mục" : "Thêm Danh Mục Mới");
+        TextInputLayout layoutName = dialogView.findViewById(R.id.layoutEntityName);
+        TextInputLayout layoutExtra = dialogView.findViewById(R.id.layoutEntityExtra);
+        TextInputEditText edtName = dialogView.findViewById(R.id.edtEntityName);
+        TextInputEditText edtSlug = dialogView.findViewById(R.id.edtEntitySlug);
+        TextInputEditText edtOrder = dialogView.findViewById(R.id.edtEntityExtra);
 
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(40, 20, 40, 20);
-
-        final TextInputEditText edtName = new TextInputEditText(this);
-        edtName.setHint("Tên danh mục *");
-        layout.addView(edtName);
-
-        final TextInputEditText edtSlug = new TextInputEditText(this);
-        edtSlug.setHint("Slug (URL) *");
-        layout.addView(edtSlug);
-
-        final TextInputEditText edtOrder = new TextInputEditText(this);
-        edtOrder.setHint("Thứ tự hiển thị (Ví dụ: 1)");
+        layoutName.setHint(getString(R.string.admin_category_name_label));
+        layoutExtra.setHint(getString(R.string.admin_category_order));
         edtOrder.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        layout.addView(edtOrder);
 
         if (isEdit) {
             edtName.setText(categoryToEdit.getName());
             edtSlug.setText(categoryToEdit.getSlug());
             edtOrder.setText(String.valueOf(categoryToEdit.getDisplayOrder()));
         } else {
+            final String[] lastGeneratedSlug = {""};
             edtName.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
                 @Override
                 public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    edtSlug.setText(generateSlug(s.toString()));
+                    String currentSlug = String.valueOf(edtSlug.getText());
+                    if (TextUtils.isEmpty(currentSlug) || currentSlug.equals(lastGeneratedSlug[0])) {
+                        String generatedSlug = generateSlug(s.toString());
+                        lastGeneratedSlug[0] = generatedSlug;
+                        edtSlug.setText(generatedSlug);
+                        edtSlug.setSelection(generatedSlug.length());
+                    }
                 }
 
                 @Override
@@ -200,33 +199,49 @@ public class AdminCategoryManagerActivity extends AppCompatActivity implements A
             });
         }
 
-        builder.setView(layout);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(isEdit ? R.string.admin_edit_category_title : R.string.admin_add_category_title)
+                .setView(dialogView)
+                .setNegativeButton(R.string.admin_cancel, null)
+                .setPositiveButton(isEdit ? R.string.admin_update : R.string.admin_add, null)
+                .create();
 
-        builder.setPositiveButton(isEdit ? "Cập nhật" : "Thêm", (dialog, which) -> {
-            String name = edtName.getText().toString().trim();
-            String slug = edtSlug.getText().toString().trim();
-            String orderStr = edtOrder.getText().toString().trim();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            layoutName.setError(null);
+            layoutExtra.setError(null);
+
+            String name = String.valueOf(edtName.getText()).trim();
+            String slug = String.valueOf(edtSlug.getText()).trim();
+            String orderStr = String.valueOf(edtOrder.getText()).trim();
 
             if (TextUtils.isEmpty(name)) {
-                Toast.makeText(this, "Tên danh mục không được để trống", Toast.LENGTH_SHORT).show();
+                layoutName.setError(getString(R.string.admin_category_name_required));
                 return;
             }
             if (TextUtils.isEmpty(slug)) {
                 slug = generateSlug(name);
             }
-            int order = TextUtils.isEmpty(orderStr) ? 0 : Integer.parseInt(orderStr);
+
+            int order;
+            try {
+                order = TextUtils.isEmpty(orderStr) ? 0 : Integer.parseInt(orderStr);
+            } catch (NumberFormatException e) {
+                layoutExtra.setError(getString(R.string.admin_category_order_invalid));
+                return;
+            }
 
             Category category = isEdit ? categoryToEdit : new Category();
             category.setName(name);
             category.setSlug(slug);
             category.setDisplayOrder(order);
-            category.setActive(true);
+            if (!isEdit) {
+                category.setActive(true);
+            }
 
+            dialog.dismiss();
             saveCategoryToDb(category, isEdit);
-        });
-
-        builder.setNegativeButton("Hủy", null);
-        builder.show();
+        }));
+        dialog.show();
     }
 
     private void saveCategoryToDb(Category category, boolean isEdit) {

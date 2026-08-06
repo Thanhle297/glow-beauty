@@ -53,17 +53,23 @@ public class AdminCategoryAdapter extends RecyclerView.Adapter<AdminCategoryAdap
         Category category = categoryList.get(position);
 
         holder.txtCategoryName.setText(category.getName() != null ? category.getName() : "");
-        holder.txtCategorySlug.setText("Slug: " + (category.getSlug() != null ? category.getSlug() : ""));
-        holder.txtDisplayOrder.setText("Thứ tự hiển thị: " + category.getDisplayOrder());
+        holder.txtCategorySlug.setText(context.getString(
+                R.string.admin_label_slug,
+                category.getSlug() != null ? category.getSlug() : ""
+        ));
+        holder.txtDisplayOrder.setText(context.getString(
+                R.string.admin_label_order,
+                category.getDisplayOrder()
+        ));
 
         if (!TextUtils.isEmpty(category.getIconUrl())) {
             Glide.with(context)
                     .load(category.getIconUrl())
-                    .placeholder(android.R.drawable.ic_menu_sort_by_size)
-                    .error(android.R.drawable.ic_menu_sort_by_size)
+                    .placeholder(R.drawable.ic_admin_category)
+                    .error(R.drawable.ic_admin_category)
                     .into(holder.imgCategoryIcon);
         } else {
-            holder.imgCategoryIcon.setImageResource(android.R.drawable.ic_menu_sort_by_size);
+            holder.imgCategoryIcon.setImageResource(R.drawable.ic_admin_category);
         }
 
         holder.btnEdit.setOnClickListener(v -> {

@@ -111,14 +111,18 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="8dp"
                 android:background="@drawable/bg_category"
                 android:backgroundTint="@color/primary_pink_light"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="4dp"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:paddingStart="16dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="8dp"
                 android:text="Khách hàng"
                 android:textColor="@color/primary_pink_dark"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <!-- FORM FIELDS -->

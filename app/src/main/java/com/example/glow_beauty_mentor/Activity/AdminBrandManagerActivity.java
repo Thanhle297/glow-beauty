@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -25,6 +26,7 @@ import com.example.glow_beauty_mentor.api.RetrofitClient;
 import com.example.glow_beauty_mentor.api.SupabaseDbService;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -141,12 +143,12 @@ public class AdminBrandManagerActivity extends AppCompatActivity implements Admi
             return;
         }
 
-        String lowerQuery = query.trim().toLowerCase();
+        String lowerQuery = query.trim().toLowerCase(Locale.ROOT);
         List<Brand> filteredList = new ArrayList<>();
 
         for (Brand brand : fullBrandList) {
-            boolean nameMatch = brand.getName() != null && brand.getName().toLowerCase().contains(lowerQuery);
-            boolean countryMatch = brand.getCountry() != null && brand.getCountry().toLowerCase().contains(lowerQuery);
+            boolean nameMatch = brand.getName() != null && brand.getName().toLowerCase(Locale.ROOT).contains(lowerQuery);
+            boolean countryMatch = brand.getCountry() != null && brand.getCountry().toLowerCase(Locale.ROOT).contains(lowerQuery);
 
             if (nameMatch || countryMatch) {
                 filteredList.add(brand);
@@ -159,38 +161,38 @@ public class AdminBrandManagerActivity extends AppCompatActivity implements Admi
 
     private void showAddEditBrandDialog(Brand brandToEdit) {
         boolean isEdit = brandToEdit != null;
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_admin_entity, null);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(isEdit ? "Cập Nhật Thương Hiệu" : "Thêm Thương Hiệu Mới");
+        TextInputLayout layoutName = dialogView.findViewById(R.id.layoutEntityName);
+        TextInputLayout layoutExtra = dialogView.findViewById(R.id.layoutEntityExtra);
+        TextInputEditText edtName = dialogView.findViewById(R.id.edtEntityName);
+        TextInputEditText edtSlug = dialogView.findViewById(R.id.edtEntitySlug);
+        TextInputEditText edtCountry = dialogView.findViewById(R.id.edtEntityExtra);
 
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(40, 20, 40, 20);
-
-        final TextInputEditText edtName = new TextInputEditText(this);
-        edtName.setHint("Tên thương hiệu *");
-        layout.addView(edtName);
-
-        final TextInputEditText edtSlug = new TextInputEditText(this);
-        edtSlug.setHint("Slug (URL) *");
-        layout.addView(edtSlug);
-
-        final TextInputEditText edtCountry = new TextInputEditText(this);
-        edtCountry.setHint("Xuất xứ (Ví dụ: Pháp, Hàn Quốc)");
-        layout.addView(edtCountry);
+        layoutName.setHint(getString(R.string.admin_brand_name_label));
+        layoutExtra.setHint(getString(R.string.admin_brand_country));
+        edtCountry.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS);
 
         if (isEdit) {
             edtName.setText(brandToEdit.getName());
             edtSlug.setText(brandToEdit.getSlug());
             edtCountry.setText(brandToEdit.getCountry());
         } else {
+            final String[] lastGeneratedSlug = {""};
             edtName.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
                 @Override
                 public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    edtSlug.setText(generateSlug(s.toString()));
+                    String currentSlug = String.valueOf(edtSlug.getText());
+                    if (TextUtils.isEmpty(currentSlug) || currentSlug.equals(lastGeneratedSlug[0])) {
+                        String generatedSlug = generateSlug(s.toString());
+                        lastGeneratedSlug[0] = generatedSlug;
+                        edtSlug.setText(generatedSlug);
+                        edtSlug.setSelection(generatedSlug.length());
+                    }
                 }
 
                 @Override
@@ -198,15 +200,22 @@ public class AdminBrandManagerActivity extends AppCompatActivity implements Admi
             });
         }
 
-        builder.setView(layout);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(isEdit ? R.string.admin_edit_brand_title : R.string.admin_add_brand_title)
+                .setView(dialogView)
+                .setNegativeButton(R.string.admin_cancel, null)
+                .setPositiveButton(isEdit ? R.string.admin_update : R.string.admin_add, null)
+                .create();
 
-        builder.setPositiveButton(isEdit ? "Cập nhật" : "Thêm", (dialog, which) -> {
-            String name = edtName.getText().toString().trim();
-            String slug = edtSlug.getText().toString().trim();
-            String country = edtCountry.getText().toString().trim();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            layoutName.setError(null);
+
+            String name = String.valueOf(edtName.getText()).trim();
+            String slug = String.valueOf(edtSlug.getText()).trim();
+            String country = String.valueOf(edtCountry.getText()).trim();
 
             if (TextUtils.isEmpty(name)) {
-                Toast.makeText(this, "Tên thương hiệu không được để trống", Toast.LENGTH_SHORT).show();
+                layoutName.setError(getString(R.string.admin_brand_name_required));
                 return;
             }
             if (TextUtils.isEmpty(slug)) {
@@ -217,13 +226,14 @@ public class AdminBrandManagerActivity extends AppCompatActivity implements Admi
             brand.setName(name);
             brand.setSlug(slug);
             brand.setCountry(country);
-            brand.setActive(true);
+            if (!isEdit) {
+                brand.setActive(true);
+            }
 
+            dialog.dismiss();
             saveBrandToDb(brand, isEdit);
-        });
-
-        builder.setNegativeButton("Hủy", null);
-        builder.show();
+        }));
+        dialog.show();
     }
 
     private void saveBrandToDb(Brand brand, boolean isEdit) {

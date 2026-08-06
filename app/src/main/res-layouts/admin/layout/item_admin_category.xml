@@ -2,84 +2,107 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="6dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="1dp"
-    app:strokeColor="#F0F0F0"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="6dp"
+    app:cardBackgroundColor="@color/admin_surface"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/admin_border"
     app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="12dp">
+        android:minHeight="104dp"
+        android:padding="14dp">
 
-        <ImageView
-            android:id="@+id/imgCategoryIcon"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:src="@android:drawable/ic_menu_sort_by_size"
-            app:tint="#EC407A"
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardCategoryIcon"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            app:cardBackgroundColor="@color/admin_info_container"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/imgCategoryIcon"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:padding="15dp"
+                android:src="@drawable/ic_admin_category" />
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:id="@+id/txtCategoryName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="14dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Tên danh mục"
-            android:textColor="#212121"
+            android:textColor="@color/admin_text_primary"
             android:textSize="15sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/btnEdit"
-            app:layout_constraintStart_toEndOf="@id/imgCategoryIcon"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintStart_toEndOf="@id/cardCategoryIcon"
+            app:layout_constraintTop_toTopOf="@id/cardCategoryIcon"
+            tools:text="Chăm sóc da" />
 
         <TextView
             android:id="@+id/txtCategorySlug"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Slug: skincare"
-            android:textColor="#757575"
+            android:layout_marginTop="5dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/admin_text_secondary"
             android:textSize="12sp"
+            app:layout_constraintEnd_toStartOf="@id/btnEdit"
             app:layout_constraintStart_toStartOf="@id/txtCategoryName"
-            app:layout_constraintTop_toBottomOf="@id/txtCategoryName" />
+            app:layout_constraintTop_toBottomOf="@id/txtCategoryName"
+            tools:text="Slug: skincare" />
 
         <TextView
             android:id="@+id/txtDisplayOrder"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Thứ tự: 1"
-            android:textColor="#9C27B0"
+            android:textColor="@color/admin_info"
             android:textSize="12sp"
-            app:layout_constraintStart_toStartOf="@id/txtCategorySlug"
-            app:layout_constraintTop_toBottomOf="@id/txtCategorySlug" />
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="@id/txtCategoryName"
+            app:layout_constraintTop_toBottomOf="@id/txtCategorySlug"
+            tools:text="Thứ tự hiển thị: 1" />
 
         <ImageButton
             android:id="@+id/btnEdit"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@android:drawable/ic_menu_edit"
-            app:tint="#4CAF50"
-            app:layout_constraintEnd_toStartOf="@id/btnDelete"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:contentDescription="@string/admin_edit"
+            android:padding="12dp"
+            android:src="@drawable/ic_admin_edit"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/admin_primary" />
 
         <ImageButton
             android:id="@+id/btnDelete"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@android:drawable/ic_menu_delete"
-            app:tint="#F44336"
+            android:contentDescription="@string/admin_delete"
+            android:padding="12dp"
+            android:src="@drawable/ic_admin_delete"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:tint="@color/admin_danger" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -230,13 +230,22 @@ public class ProfileActivity extends AppCompatActivity {
             imgProfileAvatar.setImageResource(R.drawable.bg_avatar_placeholder);
         }
 
-        // Hiển thị vai trò phù hợp
+        // Hiển thị vai trò phù hợp và chỉ bật điều hướng khi người dùng là admin.
+        txtProfileRole.setOnClickListener(null);
+        txtProfileRole.setFocusable(false);
+        txtProfileRole.setBackgroundResource(R.drawable.bg_category);
+        txtProfileRole.setBackgroundTintList(getColorStateList(R.color.primary_pink_light));
+        txtProfileRole.setTextColor(getColor(R.color.primary_pink_dark));
+
         if ("mentor".equalsIgnoreCase(role)) {
             txtProfileRole.setText("Người tư vấn (Mentor)");
             txtProfileRole.setBackgroundResource(R.drawable.bg_category);
             txtProfileRole.setBackgroundTintList(getColorStateList(R.color.rose_gold));
         } else if ("admin".equalsIgnoreCase(role)) {
-            txtProfileRole.setText("Quản trị viên (Admin) ➔ Bấm để vào Bảng điều khiển");
+            txtProfileRole.setText(R.string.admin_open_dashboard);
+            txtProfileRole.setBackgroundTintList(getColorStateList(R.color.admin_primary_container));
+            txtProfileRole.setTextColor(getColor(R.color.admin_primary));
+            txtProfileRole.setFocusable(true);
             txtProfileRole.setOnClickListener(v -> {
                 Intent adminIntent = new Intent(ProfileActivity.this, AdminDashboardActivity.class);
                 startActivity(adminIntent);

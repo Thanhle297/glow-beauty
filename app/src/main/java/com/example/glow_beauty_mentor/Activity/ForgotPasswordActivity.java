@@ -13,6 +13,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.core.graphics.Insets;
@@ -77,6 +78,13 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
         initViews();
         setupClickListeners();
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                handleBackNavigation();
+            }
+        });
     }
 
     private void initViews() {
@@ -250,15 +258,6 @@ public class ForgotPasswordActivity extends AppCompatActivity {
             showStep(1); // Cho phép quay lại bước 1 để làm lại luồng nếu muốn
         } else {
             finish();
-        }
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (currentStep > 1) {
-            handleBackNavigation();
-        } else {
-            super.onBackPressed();
         }
     }
 

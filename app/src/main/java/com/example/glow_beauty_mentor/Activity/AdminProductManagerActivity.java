@@ -27,6 +27,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -141,13 +142,13 @@ public class AdminProductManagerActivity extends AppCompatActivity implements Ad
             return;
         }
 
-        String lowerQuery = query.trim().toLowerCase();
+        String lowerQuery = query.trim().toLowerCase(Locale.ROOT);
         List<Product> filteredList = new ArrayList<>();
 
         for (Product product : fullProductList) {
-            boolean nameMatch = product.getName() != null && product.getName().toLowerCase().contains(lowerQuery);
-            boolean brandMatch = product.getBrandName().toLowerCase().contains(lowerQuery);
-            boolean categoryMatch = product.getCategoryName().toLowerCase().contains(lowerQuery);
+            boolean nameMatch = product.getName() != null && product.getName().toLowerCase(Locale.ROOT).contains(lowerQuery);
+            boolean brandMatch = product.getBrandName().toLowerCase(Locale.ROOT).contains(lowerQuery);
+            boolean categoryMatch = product.getCategoryName().toLowerCase(Locale.ROOT).contains(lowerQuery);
 
             if (nameMatch || brandMatch || categoryMatch) {
                 filteredList.add(product);

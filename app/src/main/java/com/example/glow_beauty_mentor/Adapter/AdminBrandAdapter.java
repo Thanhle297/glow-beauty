@@ -53,17 +53,23 @@ public class AdminBrandAdapter extends RecyclerView.Adapter<AdminBrandAdapter.Br
         Brand brand = brandList.get(position);
 
         holder.txtBrandName.setText(brand.getName() != null ? brand.getName() : "");
-        holder.txtBrandSlug.setText("Slug: " + (brand.getSlug() != null ? brand.getSlug() : ""));
-        holder.txtBrandCountry.setText("Xuất xứ: " + (TextUtils.isEmpty(brand.getCountry()) ? "Không xác định" : brand.getCountry()));
+        holder.txtBrandSlug.setText(context.getString(
+                R.string.admin_label_slug,
+                brand.getSlug() != null ? brand.getSlug() : ""
+        ));
+        String country = TextUtils.isEmpty(brand.getCountry())
+                ? context.getString(R.string.admin_value_unknown)
+                : brand.getCountry();
+        holder.txtBrandCountry.setText(context.getString(R.string.admin_label_country, country));
 
         if (!TextUtils.isEmpty(brand.getLogoUrl())) {
             Glide.with(context)
                     .load(brand.getLogoUrl())
-                    .placeholder(android.R.drawable.btn_star_big_on)
-                    .error(android.R.drawable.btn_star_big_on)
+                    .placeholder(R.drawable.ic_admin_brand)
+                    .error(R.drawable.ic_admin_brand)
                     .into(holder.imgBrandLogo);
         } else {
-            holder.imgBrandLogo.setImageResource(android.R.drawable.btn_star_big_on);
+            holder.imgBrandLogo.setImageResource(R.drawable.ic_admin_brand);
         }
 
         holder.btnEdit.setOnClickListener(v -> {
