@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/category_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_light_grey"
+    android:fitsSystemWindows="true"
+    tools:context=".Activity.CategoryActivity">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layout_category_toolbar"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/category_toolbar_height"
+        android:background="@color/white"
+        android:paddingHorizontal="@dimen/category_toolbar_horizontal_padding"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/btn_category_back"
+            android:layout_width="@dimen/category_toolbar_button_size"
+            android:layout_height="@dimen/category_toolbar_button_size"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/category_back"
+            android:padding="@dimen/category_toolbar_icon_padding"
+            android:src="@drawable/ic_arrow_back"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/text_primary" />
+
+        <TextView
+            android:id="@+id/txt_category_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/category_toolbar_button_size"
+            android:gravity="center"
+            android:text="@string/category_title"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/category_toolbar_title_text_size"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/btn_category_back"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="@dimen/category_divider_height"
+            android:background="@color/border_grey"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        android:id="@+id/txt_category_subtitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/category_content_margin"
+        android:layout_marginTop="@dimen/category_content_margin"
+        android:text="@string/category_subtitle"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/category_subtitle_text_size"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layout_category_toolbar" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_category_list"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/category_grid_horizontal_padding"
+        android:paddingTop="@dimen/category_grid_top_padding"
+        android:paddingBottom="@dimen/category_grid_bottom_padding"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/txt_category_subtitle"
+        tools:listitem="@layout/item_category" />
+
+    <ProgressBar
+        android:id="@+id/progress_category_list"
+        android:layout_width="@dimen/category_progress_size"
+        android:layout_height="@dimen/category_progress_size"
+        android:contentDescription="@string/category_loading"
+        android:indeterminateTint="@color/primary_pink"
+        app:layout_constraintBottom_toBottomOf="@id/rv_category_list"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/rv_category_list" />
+
+    <TextView
+        android:id="@+id/txt_category_state"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/category_state_margin"
+        android:gravity="center"
+        android:padding="@dimen/category_state_padding"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/category_state_text_size"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/rv_category_list"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/rv_category_list"
+        tools:text="Hiện chưa có danh mục." />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

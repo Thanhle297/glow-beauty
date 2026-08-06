@@ -61,9 +61,35 @@
             </intent-filter>
         </activity>
 
-        <!-- ProductDetailActivity hiển thị chi tiết thông tin của sản phẩm -->
+        <!-- Các màn hình danh mục, danh sách và chi tiết sản phẩm dành cho khách hàng -->
+        <activity
+            android:name=".Activity.CategoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.ProductListActivity"
+            android:exported="false" />
         <activity
             android:name=".Activity.ProductDetailActivity"
+            android:exported="false" />
+        
+        <!-- Wishlist, Cart và Orders -->
+        <activity
+            android:name=".Activity.WishlistActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.CartActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.CheckoutActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.OrderSuccessActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.OrderHistoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.OrderDetailActivity"
             android:exported="false" />
 
         <!-- Các Activity Quản trị Admin (CRUD) -->
@@ -81,6 +107,12 @@
             android:exported="false" />
         <activity
             android:name=".Activity.AdminBrandManagerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AdminOrderActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Activity.AdminOrderDetailActivity"
             android:exported="false" />
 
     </application>

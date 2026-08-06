@@ -21,6 +21,9 @@ public class Profile {
     @SerializedName("role")
     private String role;
 
+    @SerializedName("default_address")
+    private String defaultAddress;
+
     @SerializedName("created_at")
     private String createdAt;
 
@@ -54,6 +57,9 @@ public class Profile {
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+
+    public String getDefaultAddress() { return defaultAddress; }
+    public void setDefaultAddress(String defaultAddress) { this.defaultAddress = defaultAddress; }
 
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }

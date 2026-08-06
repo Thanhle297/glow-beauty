@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kích thước màn hình danh mục khách hàng -->
+    <dimen name="category_toolbar_height">56dp</dimen>
+    <dimen name="category_toolbar_horizontal_padding">8dp</dimen>
+    <dimen name="category_toolbar_button_size">48dp</dimen>
+    <dimen name="category_toolbar_icon_padding">12dp</dimen>
+    <dimen name="category_toolbar_title_text_size">18sp</dimen>
+    <dimen name="category_divider_height">1dp</dimen>
+    <dimen name="category_content_margin">16dp</dimen>
+    <dimen name="category_subtitle_text_size">14sp</dimen>
+    <dimen name="category_grid_horizontal_padding">10dp</dimen>
+    <dimen name="category_grid_top_padding">12dp</dimen>
+    <dimen name="category_grid_bottom_padding">24dp</dimen>
+    <dimen name="category_progress_size">48dp</dimen>
+    <dimen name="category_state_margin">32dp</dimen>
+    <dimen name="category_state_padding">20dp</dimen>
+    <dimen name="category_state_text_size">14sp</dimen>
+    <dimen name="category_item_margin">6dp</dimen>
+    <dimen name="category_item_corner_radius">18dp</dimen>
+    <dimen name="category_item_stroke_width">1dp</dimen>
+    <dimen name="category_item_min_height">184dp</dimen>
+    <dimen name="category_item_padding">16dp</dimen>
+    <dimen name="category_icon_container_size">72dp</dimen>
+    <dimen name="category_icon_padding">18dp</dimen>
+    <dimen name="category_item_title_margin_top">12dp</dimen>
+    <dimen name="category_item_title_text_size">16sp</dimen>
+    <dimen name="category_item_description_margin_top">6dp</dimen>
+    <dimen name="category_item_description_text_size">12sp</dimen>
+</resources>

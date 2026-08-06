@@ -86,7 +86,8 @@ public class AdminDashboardActivity extends AppCompatActivity {
         });
 
         cardOrderManager.setOnClickListener(v -> {
-            Toast.makeText(this, "Tính năng Quản lý Đơn hàng đang được phát triển", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(AdminDashboardActivity.this, AdminOrderActivity.class);
+            startActivity(intent);
         });
     }
 

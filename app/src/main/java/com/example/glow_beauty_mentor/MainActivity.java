@@ -2,11 +2,15 @@ package com.example.glow_beauty_mentor;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.KeyEvent;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -23,9 +27,13 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.example.glow_beauty_mentor.Activity.CategoryActivity;
+import com.example.glow_beauty_mentor.Activity.ProductListActivity;
 import com.example.glow_beauty_mentor.Adapter.ProductAdapter;
 import com.example.glow_beauty_mentor.Models.Product;
 import com.example.glow_beauty_mentor.Models.Profile;
+import com.example.glow_beauty_mentor.Models.WishlistItem;
+import com.example.glow_beauty_mentor.Models.request.WishlistRequest;
 import com.example.glow_beauty_mentor.Utils.Constants;
 import com.example.glow_beauty_mentor.api.RetrofitClient;
 import com.example.glow_beauty_mentor.api.SupabaseDbService;
@@ -33,7 +41,9 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -41,11 +51,24 @@ import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity {
 
+    private static final String TAG = "MainActivity";
+    private static final String POSTGREST_TRUE_FILTER = "eq.true";
+    private static final String PRODUCT_ORDER_NEWEST = "created_at.desc";
+    private static final String PRODUCT_ORDER_BEST_SELLER = "rating.desc,review_count.desc";
+    private static final int FLASH_SALE_PREVIEW_LIMIT = 5;
+    private static final int BEST_SELLER_PREVIEW_LIMIT = 4;
+    private static final int ALL_PRODUCTS_PREVIEW_LIMIT = 6;
+    private static final String CATEGORY_SLUG_SKINCARE = "skincare";
+    private static final String CATEGORY_SLUG_MAKEUP = "makeup";
+    private static final String CATEGORY_SLUG_HAIRCARE = "haircare";
+    private static final String CATEGORY_SLUG_PERFUME = "perfume";
+    private static final String CATEGORY_SLUG_LIPSTICK = "lipstick";
+
     // 1. Khai báo các đối tượng View để ánh xạ từ XML
     private ImageView imgUserAvatar;
     private TextView txtUserName;
     private long avatarCacheSignature = System.currentTimeMillis();
-    private ImageView btnNotification, btnCart, btnFilter;
+    private ImageView btnNotification, btnCart, btnSearch, btnFilter;
     private EditText edtSearch;
     
     // Banner & Categories
@@ -57,17 +80,26 @@ public class MainActivity extends AppCompatActivity {
     private CardView cardSkinMentor;
     private AppCompatButton btnStartSkinAnalysis;
     
-    // Flash Sale Section & Best Sellers Section (Đã nâng cấp lên RecyclerView)
+    // Các khu vực sản phẩm
     private TextView btnViewAllFlashSale;
     private TextView txtHour, txtMinute, txtSecond;
     private TextView btnViewAllBestSellers;
+    private TextView btnViewAllProducts;
+    private TextView txtAllProductsState;
+    private ProgressBar progressAllProducts;
 
     private RecyclerView rvFlashSale;
     private RecyclerView rvBestSellers;
+    private RecyclerView rvAllProducts;
     private ProductAdapter flashSaleAdapter;
     private ProductAdapter bestSellerAdapter;
+    private ProductAdapter allProductsAdapter;
     private final List<Product> flashSaleProducts = new ArrayList<>();
     private final List<Product> bestSellerProducts = new ArrayList<>();
+    private final List<Product> allProducts = new ArrayList<>();
+    
+    // Wishlist tracking
+    private final Set<Integer> wishlistedProductIds = new HashSet<>();
     
     // Bottom Navigation Bar
     private BottomNavigationView bottomNavigation;
@@ -104,7 +136,7 @@ public class MainActivity extends AppCompatActivity {
         // 3. Cài đặt các sự kiện Click (Listeners)
         setupClickListeners();
 
-        // 4. Tải danh sách sản phẩm động từ API hoặc Mock nếu lỗi
+        // 4. Tải danh sách sản phẩm đang mở bán từ Supabase
         loadProductsData();
     }
 
@@ -112,7 +144,11 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         avatarCacheSignature = System.currentTimeMillis(); // Làm mới cache signature khi quay lại màn hình
+        if (bottomNavigation != null && bottomNavigation.getSelectedItemId() != R.id.nav_home) {
+            bottomNavigation.setSelectedItemId(R.id.nav_home);
+        }
         loadUserData();
+        loadWishlistStatus(); // Tải trạng thái wishlist mỗi khi quay lại màn hình
     }
 
     private void loadUserData() {
@@ -167,6 +203,7 @@ public class MainActivity extends AppCompatActivity {
         txtUserName = findViewById(R.id.txtUserName);
         btnNotification = findViewById(R.id.btnNotification);
         btnCart = findViewById(R.id.btnCart);
+        btnSearch = findViewById(R.id.btnSearch);
         btnFilter = findViewById(R.id.btnFilter);
         edtSearch = findViewById(R.id.edtSearch);
 
@@ -192,100 +229,190 @@ public class MainActivity extends AppCompatActivity {
         // Best Sellers Section
         btnViewAllBestSellers = findViewById(R.id.btnViewAllBestSellers);
 
+        // Khu vực tất cả sản phẩm
+        btnViewAllProducts = findViewById(R.id.btnViewAllProducts);
+        txtAllProductsState = findViewById(R.id.txtAllProductsState);
+        progressAllProducts = findViewById(R.id.progressAllProducts);
+
         // Khởi tạo các RecyclerView và Adapter
         rvFlashSale = findViewById(R.id.rvFlashSale);
         rvBestSellers = findViewById(R.id.rvBestSellers);
+        rvAllProducts = findViewById(R.id.rvAllProducts);
 
         // Cài đặt rvFlashSale nằm ngang
         rvFlashSale.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         flashSaleAdapter = new ProductAdapter(this, flashSaleProducts);
+        flashSaleAdapter.setWishlistedProductIds(wishlistedProductIds);
+        flashSaleAdapter.setOnProductActionListener(createProductActionListener());
         rvFlashSale.setAdapter(flashSaleAdapter);
 
-        // Cài đặt rvBestSellers dạng lưới 2 cột
+        // Cài đặt các danh sách dạng lưới 2 cột
         rvBestSellers.setLayoutManager(new GridLayoutManager(this, 2));
         bestSellerAdapter = new ProductAdapter(this, bestSellerProducts);
-        // Ngăn RecyclerView tự cuộn, NestedScrollView sẽ xử lý việc cuộn chính
+        bestSellerAdapter.setWishlistedProductIds(wishlistedProductIds);
+        bestSellerAdapter.setOnProductActionListener(createProductActionListener());
         rvBestSellers.setNestedScrollingEnabled(false);
         rvBestSellers.setAdapter(bestSellerAdapter);
+
+        rvAllProducts.setLayoutManager(new GridLayoutManager(this, 2));
+        allProductsAdapter = new ProductAdapter(this, allProducts);
+        allProductsAdapter.setWishlistedProductIds(wishlistedProductIds);
+        allProductsAdapter.setOnProductActionListener(createProductActionListener());
+        rvAllProducts.setNestedScrollingEnabled(false);
+        rvAllProducts.setAdapter(allProductsAdapter);
 
         // Bottom Navigation Bar
         bottomNavigation = findViewById(R.id.bottomNavigation);
     }
 
     /**
-     * Tải danh sách sản phẩm động từ API của Supabase
-     * Trong trường hợp API gặp lỗi hoặc chưa seed dữ liệu, sẽ kích hoạt dữ liệu mock dự phòng
+     * Tải các danh sách sản phẩm đang được mở bán từ Supabase.
      */
     private void loadProductsData() {
         com.example.glow_beauty_mentor.Utils.SessionManager sessionManager =
             new com.example.glow_beauty_mentor.Utils.SessionManager(this);
         String token = sessionManager.getAccessToken();
         String authHeader = "Bearer " + token;
-
         SupabaseDbService dbService = RetrofitClient.getClient().create(SupabaseDbService.class);
 
-        // 1. Tải sản phẩm Flash Sale
-        dbService.getProducts(authHeader, Constants.PRODUCT_SELECT_WITH_RELATIONS,
-                "eq.true", null, null, null).enqueue(new Callback<List<Product>>() {
-            @Override
-            public void onResponse(@NonNull Call<List<Product>> call, @NonNull Response<List<Product>> response) {
-                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
-                    flashSaleProducts.clear();
-                    flashSaleProducts.addAll(response.body());
-                    flashSaleAdapter.notifyDataSetChanged();
-                } else {
-                    setupMockFlashSaleProducts();
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<List<Product>> call, @NonNull Throwable t) {
-                setupMockFlashSaleProducts();
-            }
-        });
-
-        // 2. Tải sản phẩm Bán Chạy Nhất (Best Sellers)
-        dbService.getProducts(authHeader, Constants.PRODUCT_SELECT_WITH_RELATIONS,
-                null, "eq.true", null, null).enqueue(new Callback<List<Product>>() {
-            @Override
-            public void onResponse(@NonNull Call<List<Product>> call, @NonNull Response<List<Product>> response) {
-                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
-                    bestSellerProducts.clear();
-                    bestSellerProducts.addAll(response.body());
-                    bestSellerAdapter.notifyDataSetChanged();
-                } else {
-                    setupMockBestSellerProducts();
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<List<Product>> call, @NonNull Throwable t) {
-                setupMockBestSellerProducts();
-            }
-        });
+        loadFlashSaleProducts(dbService, authHeader);
+        loadBestSellerProducts(dbService, authHeader);
+        loadAllProducts(dbService, authHeader);
     }
 
-    /**
-     * Dữ liệu mẫu dự phòng cho Flash Sale
-     */
-    private void setupMockFlashSaleProducts() {
-        flashSaleProducts.clear();
-        flashSaleProducts.add(new Product(1, "Tinh Chất Trị Mụn BHA 2%", "Tinh chất hỗ trợ giảm mụn, tẩy tế bào chết hóa học sâu dưới lỗ chân lông giúp làm sạch bã nhờn, se khít lỗ chân lông hiệu quả.", 249000, 390000, "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?q=80&w=300&auto=format&fit=crop", "Paula's Choice", "skincare", "oily", true, false, 4.8, 120));
-        flashSaleProducts.add(new Product(2, "Kem Dưỡng Ẩm Ultra Facial Cream", "Kem dưỡng ẩm chuyên sâu cung cấp nước suốt 24h cho làn da mềm mịn, giảm tình trạng bong tróc và khô ráp.", 680000, 850000, "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?q=80&w=300&auto=format&fit=crop", "Kiehl's", "skincare", "dry", true, false, 4.9, 85));
-        flashSaleProducts.add(new Product(3, "Son Kem Lỳ Rouge Velvet Lipstick", "Son kem lỳ mịn mượt như nhung, màu sắc thời thượng, lâu trôi lên tới 12 giờ liên tục mà không gây khô môi.", 168000, 280000, "https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=300&auto=format&fit=crop", "Bourjois", "lipstick", "all", true, false, 4.7, 340));
-        flashSaleAdapter.notifyDataSetChanged();
+    private void loadFlashSaleProducts(SupabaseDbService dbService, String authHeader) {
+        dbService.getProducts(authHeader, Constants.PRODUCT_SELECT_WITH_RELATIONS,
+                POSTGREST_TRUE_FILTER, POSTGREST_TRUE_FILTER, null, null, null,
+                PRODUCT_ORDER_NEWEST, FLASH_SALE_PREVIEW_LIMIT)
+            .enqueue(new Callback<List<Product>>() {
+                @Override
+                public void onResponse(@NonNull Call<List<Product>> call,
+                                       @NonNull Response<List<Product>> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        updateProductList(
+                            flashSaleProducts,
+                            response.body(),
+                            flashSaleAdapter,
+                            rvFlashSale
+                        );
+                    } else {
+                        clearProductList(flashSaleProducts, flashSaleAdapter, rvFlashSale);
+                        Log.e(TAG, "Tải sản phẩm Flash Sale thất bại, HTTP " + response.code());
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<List<Product>> call, @NonNull Throwable t) {
+                    clearProductList(flashSaleProducts, flashSaleAdapter, rvFlashSale);
+                    Log.e(TAG, "Không thể kết nối khi tải sản phẩm Flash Sale", t);
+                }
+            });
     }
 
-    /**
-     * Dữ liệu mẫu dự phòng cho Best Sellers
-     */
-    private void setupMockBestSellerProducts() {
-        bestSellerProducts.clear();
-        bestSellerProducts.add(new Product(4, "Kem Chống Nắng Anthelios XL", "Kem chống nắng kiểm soát dầu vượt trội, bảo vệ da khỏi tia UVA/UVB với chỉ số SPF 50+ cực cao, phù hợp cho da dầu mụn nhạy cảm.", 359000, 450000, "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?q=80&w=300&auto=format&fit=crop", "La Roche-Posay", "skincare", "oily", false, true, 4.9, 1250));
-        bestSellerProducts.add(new Product(5, "Nước Tẩy Trang Sensibio H2O", "Nước tẩy trang dịu nhẹ cho mọi loại da, đặc biệt là da nhạy cảm. Giúp làm sạch bụi bẩn và lớp trang điểm mà không cần rửa lại với nước.", 395000, 480000, "https://images.unsplash.com/photo-1556229174-5e42a09e45af?q=80&w=300&auto=format&fit=crop", "Bioderma", "skincare", "sensitive", false, true, 4.8, 850));
-        bestSellerProducts.add(new Product(6, "Serum Hyaluronic Acid (HA) Cấp Nước", "Tinh chất cấp ẩm chuyên sâu, chứa hàm lượng lớn HA giúp làn da căng bóng mịn màng, hỗ trợ giảm nếp nhăn li ti.", 290000, 390000, "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=300&auto=format&fit=crop", "L'Oreal", "skincare", "combination", false, true, 4.9, 420));
-        bestSellerProducts.add(new Product(7, "Mặt Nạ Giấy Nhau Thai Cừu", "Mặt nạ phục hồi da hư tổn, làm dịu da tức thì sau điều trị mụn hoặc laser, mang lại làn da trắng sáng mịn màng.", 45000, 60000, "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?q=80&w=300&auto=format&fit=crop", "Rwine Beauty", "skincare", "all", false, true, 4.7, 98));
-        bestSellerAdapter.notifyDataSetChanged();
+    private void loadBestSellerProducts(SupabaseDbService dbService, String authHeader) {
+        dbService.getProducts(authHeader, Constants.PRODUCT_SELECT_WITH_RELATIONS,
+                POSTGREST_TRUE_FILTER, null, POSTGREST_TRUE_FILTER, null, null,
+                PRODUCT_ORDER_BEST_SELLER, BEST_SELLER_PREVIEW_LIMIT)
+            .enqueue(new Callback<List<Product>>() {
+                @Override
+                public void onResponse(@NonNull Call<List<Product>> call,
+                                       @NonNull Response<List<Product>> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        updateProductList(
+                            bestSellerProducts,
+                            response.body(),
+                            bestSellerAdapter,
+                            rvBestSellers
+                        );
+                    } else {
+                        clearProductList(bestSellerProducts, bestSellerAdapter, rvBestSellers);
+                        Log.e(TAG, "Tải sản phẩm bán chạy thất bại, HTTP " + response.code());
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<List<Product>> call, @NonNull Throwable t) {
+                    clearProductList(bestSellerProducts, bestSellerAdapter, rvBestSellers);
+                    Log.e(TAG, "Không thể kết nối khi tải sản phẩm bán chạy", t);
+                }
+            });
+    }
+
+    private void loadAllProducts(SupabaseDbService dbService, String authHeader) {
+        showAllProductsLoading();
+        dbService.getActiveProducts(
+                authHeader,
+                Constants.PRODUCT_SELECT_WITH_RELATIONS,
+                POSTGREST_TRUE_FILTER,
+                PRODUCT_ORDER_NEWEST,
+                ALL_PRODUCTS_PREVIEW_LIMIT
+            )
+            .enqueue(new Callback<List<Product>>() {
+                @Override
+                public void onResponse(@NonNull Call<List<Product>> call,
+                                       @NonNull Response<List<Product>> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        allProducts.clear();
+                        allProducts.addAll(response.body());
+                        allProductsAdapter.notifyDataSetChanged();
+                        showAllProductsResult();
+                    } else {
+                        showAllProductsError();
+                        Log.e(TAG, "Tải tất cả sản phẩm thất bại, HTTP " + response.code());
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<List<Product>> call, @NonNull Throwable t) {
+                    showAllProductsError();
+                    Log.e(TAG, "Không thể kết nối khi tải tất cả sản phẩm", t);
+                }
+            });
+    }
+
+    private void updateProductList(List<Product> target,
+                                   List<Product> products,
+                                   ProductAdapter adapter,
+                                   RecyclerView recyclerView) {
+        target.clear();
+        target.addAll(products);
+        adapter.notifyDataSetChanged();
+        recyclerView.setVisibility(products.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void clearProductList(List<Product> products,
+                                  ProductAdapter adapter,
+                                  RecyclerView recyclerView) {
+        products.clear();
+        adapter.notifyDataSetChanged();
+        recyclerView.setVisibility(View.GONE);
+    }
+
+    private void showAllProductsLoading() {
+        progressAllProducts.setVisibility(View.VISIBLE);
+        txtAllProductsState.setVisibility(View.GONE);
+        rvAllProducts.setVisibility(View.GONE);
+    }
+
+    private void showAllProductsResult() {
+        progressAllProducts.setVisibility(View.GONE);
+        if (allProducts.isEmpty()) {
+            txtAllProductsState.setText(R.string.home_products_empty);
+            txtAllProductsState.setVisibility(View.VISIBLE);
+            rvAllProducts.setVisibility(View.GONE);
+        } else {
+            txtAllProductsState.setVisibility(View.GONE);
+            rvAllProducts.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void showAllProductsError() {
+        allProducts.clear();
+        allProductsAdapter.notifyDataSetChanged();
+        progressAllProducts.setVisibility(View.GONE);
+        rvAllProducts.setVisibility(View.GONE);
+        txtAllProductsState.setText(R.string.home_products_load_error);
+        txtAllProductsState.setVisibility(View.VISIBLE);
     }
 
     /**
@@ -303,29 +430,49 @@ public class MainActivity extends AppCompatActivity {
 
         // Các nút trên Toolbar
         btnNotification.setOnClickListener(v -> showToast("Đang tải danh sách thông báo ưu đãi..."));
-        btnCart.setOnClickListener(v -> showToast("Chuyển tới màn hình Giỏ hàng"));
+        btnCart.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, com.example.glow_beauty_mentor.Activity.CartActivity.class);
+            startActivity(intent);
+        });
+        btnSearch.setOnClickListener(v -> performProductSearch());
+        edtSearch.setOnEditorActionListener((view, actionId, event) -> {
+            boolean isSearchAction = actionId == EditorInfo.IME_ACTION_SEARCH;
+            boolean isEnterKey = event != null
+                && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                && event.getAction() == KeyEvent.ACTION_DOWN;
+            if (isSearchAction || isEnterKey) {
+                performProductSearch();
+                return true;
+            }
+            return false;
+        });
         btnFilter.setOnClickListener(v -> showToast("Mở bộ lọc nâng cao (Loại da, Thương hiệu, Giá cả)"));
 
         // Click Banner
         cardPromoBanner.setOnClickListener(v -> showToast("Xem chi tiết chương trình: Đại Tiệc Skincare - Giảm đến 50%"));
 
-        // Click Danh mục (Categories)
-        btnViewAllCategories.setOnClickListener(v -> showToast("Hiển thị tất cả danh mục mỹ phẩm"));
-        btnCatSkincare.setOnClickListener(v -> showToast("Danh mục: Chăm sóc da (Serum, Toner, Sữa rửa mặt...)"));
-        btnCatMakeup.setOnClickListener(v -> showToast("Danh mục: Trang điểm (Phấn nước, Cushion, Má hồng...)"));
-        btnCatHaircare.setOnClickListener(v -> showToast("Danh mục: Chăm sóc tóc (Dầu gội, Tinh dầu phục hồi...)"));
-        btnCatPerfume.setOnClickListener(v -> showToast("Danh mục: Nước hoa (EDP, EDT từ Pháp, Hàn Quốc...)"));
-        btnCatLipstick.setOnClickListener(v -> showToast("Danh mục: Son môi (Son kem lỳ, Son tint, Son dưỡng...)"));
+        // Mở trang danh mục hoặc đi thẳng tới danh mục được chọn bằng slug
+        btnViewAllCategories.setOnClickListener(v -> openCategoryPage(null));
+        btnCatSkincare.setOnClickListener(v -> openCategoryPage(CATEGORY_SLUG_SKINCARE));
+        btnCatMakeup.setOnClickListener(v -> openCategoryPage(CATEGORY_SLUG_MAKEUP));
+        btnCatHaircare.setOnClickListener(v -> openCategoryPage(CATEGORY_SLUG_HAIRCARE));
+        btnCatPerfume.setOnClickListener(v -> openCategoryPage(CATEGORY_SLUG_PERFUME));
+        btnCatLipstick.setOnClickListener(v -> openCategoryPage(CATEGORY_SLUG_LIPSTICK));
 
         // AI Skin Mentor
         btnStartSkinAnalysis.setOnClickListener(v -> 
             showToast("Đang kích hoạt Camera... Khởi động tính năng AI Mentor Quét & Phân tích da mặt."));
 
-        // Flash Sale Section
-        btnViewAllFlashSale.setOnClickListener(v -> showToast("Xem toàn bộ sản phẩm Flash Sale đang diễn ra"));
+        // Mở danh sách đầy đủ theo từng khu vực sản phẩm
+        btnViewAllFlashSale.setOnClickListener(v ->
+            openProductList(ProductListActivity.SECTION_FLASH_SALE));
+        btnViewAllBestSellers.setOnClickListener(v ->
+            openProductList(ProductListActivity.SECTION_BEST_SELLER));
+        btnViewAllProducts.setOnClickListener(v ->
+            openProductList(ProductListActivity.SECTION_ALL_PRODUCTS));
 
-        // Best Sellers Section
-        btnViewAllBestSellers.setOnClickListener(v -> showToast("Xem danh sách toàn bộ Sản phẩm Bán chạy nhất"));
+        // Cho phép người dùng chạm vào thông báo lỗi/rỗng để tải lại dữ liệu sản phẩm
+        txtAllProductsState.setOnClickListener(v -> loadProductsData());
 
         // Bottom Navigation Bar Listener (Sự kiện chuyển đổi Tab dưới đáy màn hình)
         bottomNavigation.setOnItemSelectedListener(new NavigationBarView.OnItemSelectedListener() {
@@ -333,16 +480,16 @@ public class MainActivity extends AppCompatActivity {
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
                 int id = item.getItemId();
                 if (id == R.id.nav_home) {
-                    showToast("Bạn đang ở trang chủ");
                     return true;
                 } else if (id == R.id.nav_categories) {
-                    showToast("Mở màn hình phân loại danh mục sản phẩm");
+                    openCategoryPage(null);
                     return true;
                 } else if (id == R.id.nav_mentor) {
                     showToast("Mở chức năng AI Skin Mentor - Trợ lý phân tích da cá nhân");
                     return true;
                 } else if (id == R.id.nav_wishlist) {
-                    showToast("Mở danh sách sản phẩm yêu thích của bạn");
+                    Intent intent = new Intent(MainActivity.this, com.example.glow_beauty_mentor.Activity.WishlistActivity.class);
+                    startActivity(intent);
                     return true;
                 } else if (id == R.id.nav_profile) {
                     Intent intent = new Intent(MainActivity.this, com.example.glow_beauty_mentor.Activity.ProfileActivity.class);
@@ -354,10 +501,188 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void openCategoryPage(String categorySlug) {
+        Intent intent = new Intent(this, CategoryActivity.class);
+        if (categorySlug != null) {
+            intent.putExtra(CategoryActivity.EXTRA_CATEGORY_SLUG, categorySlug);
+        }
+        startActivity(intent);
+    }
+
+    private void openProductList(String section) {
+        Intent intent = new Intent(this, ProductListActivity.class);
+        intent.putExtra(ProductListActivity.EXTRA_PRODUCT_SECTION, section);
+        startActivity(intent);
+    }
+
+    private void performProductSearch() {
+        String query = edtSearch.getText().toString().trim();
+        if (query.isEmpty()) {
+            edtSearch.setError(getString(R.string.product_search_query_required));
+            edtSearch.requestFocus();
+            return;
+        }
+
+        edtSearch.setError(null);
+        Intent intent = new Intent(this, ProductListActivity.class);
+        intent.putExtra(ProductListActivity.EXTRA_PRODUCT_SECTION, ProductListActivity.SECTION_SEARCH);
+        intent.putExtra(ProductListActivity.EXTRA_SEARCH_QUERY, query);
+        startActivity(intent);
+    }
+
     /**
      * Hàm tiện ích giúp hiển thị nhanh các thông báo ngắn khi người dùng tương tác
      */
     private void showToast(String message) {
         Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    /**
+     * Tải danh sách product_id đã thêm vào wishlist của user hiện tại
+     */
+    private void loadWishlistStatus() {
+        com.example.glow_beauty_mentor.Utils.SessionManager sessionManager =
+            new com.example.glow_beauty_mentor.Utils.SessionManager(this);
+        
+        if (!sessionManager.isLoggedIn()) {
+            return;
+        }
+
+        String token = sessionManager.getAccessToken();
+        String userId = sessionManager.getUserId();
+        String authHeader = "Bearer " + token;
+        
+        SupabaseDbService dbService = RetrofitClient.getClient().create(SupabaseDbService.class);
+        
+        String select = "product_id";
+        String userIdFilter = "eq." + userId;
+        
+        dbService.getWishlists(authHeader, select, userIdFilter, null)
+            .enqueue(new Callback<List<WishlistItem>>() {
+                @Override
+                public void onResponse(@NonNull Call<List<WishlistItem>> call, 
+                                       @NonNull Response<List<WishlistItem>> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        wishlistedProductIds.clear();
+                        for (WishlistItem item : response.body()) {
+                            wishlistedProductIds.add(item.getProductId());
+                        }
+                        
+                        // Cập nhật trạng thái tim trên tất cả adapter
+                        if (flashSaleAdapter != null) {
+                            flashSaleAdapter.setWishlistedProductIds(wishlistedProductIds);
+                            flashSaleAdapter.notifyDataSetChanged();
+                        }
+                        if (bestSellerAdapter != null) {
+                            bestSellerAdapter.setWishlistedProductIds(wishlistedProductIds);
+                            bestSellerAdapter.notifyDataSetChanged();
+                        }
+                        if (allProductsAdapter != null) {
+                            allProductsAdapter.setWishlistedProductIds(wishlistedProductIds);
+                            allProductsAdapter.notifyDataSetChanged();
+                        }
+                        
+                        Log.d(TAG, "Loaded wishlist: " + wishlistedProductIds.size() + " items");
+                    }
+                }
+                
+                @Override
+                public void onFailure(@NonNull Call<List<WishlistItem>> call, @NonNull Throwable t) {
+                    Log.e(TAG, "Failed to load wishlist status", t);
+                }
+            });
+    }
+
+    /**
+     * Tạo listener cho các hành động trên card sản phẩm
+     */
+    private ProductAdapter.OnProductActionListener createProductActionListener() {
+        return new ProductAdapter.OnProductActionListener() {
+            @Override
+            public void onProductClick(Product product) {
+                Intent intent = new Intent(MainActivity.this, 
+                    com.example.glow_beauty_mentor.Activity.ProductDetailActivity.class);
+                intent.putExtra("product", product);
+                startActivity(intent);
+            }
+            
+            @Override
+            public void onWishlistToggle(Product product, boolean isWishlisted) {
+                com.example.glow_beauty_mentor.Utils.SessionManager sessionManager =
+                    new com.example.glow_beauty_mentor.Utils.SessionManager(MainActivity.this);
+                
+                if (!sessionManager.isLoggedIn()) {
+                    Toast.makeText(MainActivity.this, R.string.common_login_required, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                
+                String token = sessionManager.getAccessToken();
+                String authHeader = "Bearer " + token;
+                SupabaseDbService dbService = RetrofitClient.getClient().create(SupabaseDbService.class);
+                
+                if (isWishlisted) {
+                    // Xóa khỏi wishlist
+                    String userIdFilter = "eq." + sessionManager.getUserId();
+                    String productIdFilter = "eq." + product.getId();
+                    dbService.removeFromWishlist(authHeader, userIdFilter, productIdFilter)
+                        .enqueue(new Callback<Void>() {
+                            @Override
+                            public void onResponse(@NonNull Call<Void> call, 
+                                                   @NonNull Response<Void> response) {
+                                if (response.isSuccessful()) {
+                                    wishlistedProductIds.remove(product.getId());
+                                    updateAllAdaptersWishlistStatus(product.getId(), false);
+                                    Toast.makeText(MainActivity.this, R.string.wishlist_removed, 
+                                        Toast.LENGTH_SHORT).show();
+                                }
+                            }
+                            
+                            @Override
+                            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                                Toast.makeText(MainActivity.this, R.string.common_network_error, 
+                                    Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                } else {
+                    // Thêm vào wishlist
+                    WishlistRequest request = new WishlistRequest(sessionManager.getUserId(), product.getId());
+                    
+                    dbService.addToWishlist(authHeader, "return=minimal", request)
+                        .enqueue(new Callback<Void>() {
+                            @Override
+                            public void onResponse(@NonNull Call<Void> call, 
+                                                   @NonNull Response<Void> response) {
+                                if (response.isSuccessful()) {
+                                    wishlistedProductIds.add(product.getId());
+                                    updateAllAdaptersWishlistStatus(product.getId(), true);
+                                    Toast.makeText(MainActivity.this, R.string.wishlist_added, 
+                                        Toast.LENGTH_SHORT).show();
+                                }
+                            }
+                            
+                            @Override
+                            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                                Toast.makeText(MainActivity.this, R.string.common_network_error, 
+                                    Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                }
+            }
+        };
+    }
+
+    /**
+     * Cập nhật trạng thái wishlist của một sản phẩm trên tất cả adapter
+     */
+    private void updateAllAdaptersWishlistStatus(int productId, boolean isWishlisted) {
+        if (flashSaleAdapter != null) {
+            flashSaleAdapter.updateWishlistStatus(productId, isWishlisted);
+        }
+        if (bestSellerAdapter != null) {
+            bestSellerAdapter.updateWishlistStatus(productId, isWishlisted);
+        }
+        if (allProductsAdapter != null) {
+            allProductsAdapter.updateWishlistStatus(productId, isWishlisted);
+        }
     }
 }

@@ -19,6 +19,7 @@
     <color name="text_hint">#B0B0B0</color> <!-- Chữ gợi ý tìm kiếm -->
     <color name="status_green">#4CAF50</color>
     <color name="status_red">#F44336</color>
+    <color name="red">#F44336</color> <!-- Màu đỏ cho wishlist -->
 
     <!-- Hệ màu dành cho không gian quản trị -->
     <color name="admin_background">#F7F5FA</color>
@@ -42,4 +43,24 @@
     <color name="admin_warning_container">#FFF0D0</color>
     <color name="admin_danger">#A93636</color>
     <color name="admin_danger_container">#FBE4E4</color>
+
+    <!-- Màu cho wishlist và cart -->
+    <color name="wishlist_heart">#FF6B9D</color> <!-- Màu tim yêu thích -->
+    <color name="wishlist_heart_border">#E0E0E0</color> <!-- Viền tim chưa yêu thích -->
+    <color name="cart_badge_bg">#FF5252</color> <!-- Nền badge số lượng giỏ hàng -->
+    <color name="cart_badge_text">#FFFFFF</color> <!-- Chữ trên badge -->
+    
+    <!-- Màu trạng thái đơn hàng -->
+    <color name="order_pending">#FF9800</color> <!-- Chờ xác nhận -->
+    <color name="order_confirmed">#2196F3</color> <!-- Đã xác nhận -->
+    <color name="order_shipping">#9C27B0</color> <!-- Đang giao -->
+    <color name="order_delivered">#4CAF50</color> <!-- Đã giao -->
+    <color name="order_cancelled">#F44336</color> <!-- Đã hủy -->
+    
+    <!-- Màu nền trạng thái nhạt -->
+    <color name="order_pending_bg">#FFF3E0</color>
+    <color name="order_confirmed_bg">#E3F2FD</color>
+    <color name="order_shipping_bg">#F3E5F5</color>
+    <color name="order_delivered_bg">#E8F5E9</color>
+    <color name="order_cancelled_bg">#FFEBEE</color>
 </resources>

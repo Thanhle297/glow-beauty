@@ -55,6 +55,7 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView txtProfileName, txtProfileRole;
     private EditText edtProfileEmail, edtProfileFullName, edtProfilePhone;
     private AppCompatButton btnSaveProfile, btnLogout;
+    private View btnMyOrders;
     private FrameLayout layoutLoading;
 
     private SessionManager sessionManager;
@@ -122,6 +123,7 @@ public class ProfileActivity extends AppCompatActivity {
         edtProfilePhone = findViewById(R.id.edtProfilePhone);
         btnSaveProfile = findViewById(R.id.btnSaveProfile);
         btnLogout = findViewById(R.id.btnLogout);
+        btnMyOrders = findViewById(R.id.btnMyOrders);
         layoutLoading = findViewById(R.id.layoutLoading);
     }
 
@@ -137,6 +139,12 @@ public class ProfileActivity extends AppCompatActivity {
 
         // Lưu thông tin
         btnSaveProfile.setOnClickListener(v -> updateProfileData());
+
+        // Đơn hàng của tôi
+        btnMyOrders.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileActivity.this, OrderHistoryActivity.class);
+            startActivity(intent);
+        });
 
         // Đăng xuất
         btnLogout.setOnClickListener(v -> {

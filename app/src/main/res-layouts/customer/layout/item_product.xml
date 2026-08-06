@@ -43,6 +43,19 @@
                 android:layout_alignParentTop="true"
                 android:visibility="gone" />
 
+            <!-- Wishlist Button (Góc trên phải) -->
+            <ImageView
+                android:id="@+id/btnWishlist"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_heart_outline"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="6dp"
+                android:layout_alignParentEnd="true"
+                android:layout_alignParentTop="true"
+                android:layout_margin="4dp"
+                android:contentDescription="Thêm vào yêu thích" />
+
             <!-- Skin Type Badge (Ví dụ: Da dầu) -->
             <TextView
                 android:id="@+id/txtSkinTypeBadge"

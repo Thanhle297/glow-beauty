@@ -112,4 +112,162 @@
     <string name="admin_label_slug">Slug: %1$s</string>
     <string name="admin_label_order">Thứ tự hiển thị: %1$d</string>
     <string name="admin_label_country">Xuất xứ: %1$s</string>
+
+    <!-- Khu vực sản phẩm trên trang chủ -->
+    <string name="home_all_products_title">Tất cả sản phẩm</string>
+    <string name="home_view_all_products">Xem tất cả</string>
+    <string name="home_products_loading">Đang tải sản phẩm…</string>
+    <string name="home_products_empty">Hiện chưa có sản phẩm đang được mở bán.</string>
+    <string name="home_products_load_error">Không thể tải sản phẩm. Chạm để thử lại.</string>
+
+    <!-- Màn hình danh mục khách hàng -->
+    <string name="category_title">Danh mục</string>
+    <string name="category_subtitle">Khám phá sản phẩm theo nhu cầu làm đẹp của bạn</string>
+    <string name="category_back">Quay lại</string>
+    <string name="category_loading">Đang tải danh mục…</string>
+    <string name="category_empty">Hiện chưa có danh mục sản phẩm.</string>
+    <string name="category_load_error">Không thể tải danh mục. Chạm để thử lại.</string>
+    <string name="category_open_products">Xem sản phẩm thuộc danh mục %1$s</string>
+    <string name="category_products_title">Sản phẩm: %1$s</string>
+    <string name="category_products_empty">Danh mục %1$s hiện chưa có sản phẩm đang được mở bán.</string>
+
+    <!-- Màn hình danh sách sản phẩm khách hàng -->
+    <string name="product_list_back">Quay lại</string>
+    <string name="product_list_flash_sale_title">Flash Sale</string>
+    <string name="product_list_best_seller_title">Sản phẩm bán chạy</string>
+    <string name="product_list_flash_sale_empty">Hiện chưa có sản phẩm Flash Sale.</string>
+    <string name="product_list_best_seller_empty">Hiện chưa có sản phẩm bán chạy.</string>
+
+    <!-- Tìm kiếm sản phẩm -->
+    <string name="product_search_hint">Tìm theo tên sản phẩm…</string>
+    <string name="product_search_action">Tìm kiếm sản phẩm</string>
+    <string name="product_search_query_required">Vui lòng nhập tên sản phẩm cần tìm.</string>
+    <string name="product_search_title">Kết quả cho "%1$s"</string>
+    <string name="product_search_empty">Không tìm thấy sản phẩm phù hợp với "%1$s".</string>
+
+    <!-- Yêu thích -->
+    <string name="wishlist_title">Danh sách yêu thích</string>
+    <string name="wishlist_loading">Đang tải danh sách yêu thích…</string>
+    <string name="wishlist_empty">Bạn chưa có sản phẩm yêu thích nào.</string>
+    <string name="wishlist_empty_hint">Thêm sản phẩm bạn quan tâm để dễ dàng tìm lại sau này.</string>
+    <string name="wishlist_error">Không thể tải danh sách yêu thích. Chạm để thử lại.</string>
+    <string name="wishlist_add_success">Đã thêm vào danh sách yêu thích</string>
+    <string name="wishlist_remove_success">Đã xóa khỏi danh sách yêu thích</string>
+    <string name="wishlist_add_error">Không thể thêm vào yêu thích</string>
+    <string name="wishlist_remove_error">Không thể xóa khỏi yêu thích</string>
+    <string name="wishlist_action_add">Thêm vào yêu thích</string>
+    <string name="wishlist_action_remove">Xóa khỏi yêu thích</string>
+
+    <!-- Giỏ hàng -->
+    <string name="cart_title">Giỏ hàng</string>
+    <string name="cart_loading">Đang tải giỏ hàng…</string>
+    <string name="cart_empty">Giỏ hàng của bạn đang trống.</string>
+    <string name="cart_empty_hint">Thêm sản phẩm vào giỏ để tiếp tục mua sắm.</string>
+    <string name="cart_error">Không thể tải giỏ hàng. Chạm để thử lại.</string>
+    <string name="cart_add_success">Đã thêm vào giỏ hàng</string>
+    <string name="cart_add_error">Không thể thêm vào giỏ hàng</string>
+    <string name="cart_update_error">Không thể cập nhật số lượng</string>
+    <string name="cart_remove_error">Không thể xóa sản phẩm khỏi giỏ</string>
+    <string name="cart_item_count">%d sản phẩm</string>
+    <string name="cart_subtotal">Tạm tính</string>
+    <string name="cart_shipping_fee">Phí vận chuyển</string>
+    <string name="cart_shipping_free">Miễn phí</string>
+    <string name="cart_total">Tổng cộng</string>
+    <string name="cart_checkout">Tiến hành đặt hàng</string>
+    <string name="cart_continue_shopping">Tiếp tục mua sắm</string>
+    <string name="cart_quantity">Số lượng</string>
+    <string name="cart_remove_item">Xóa sản phẩm này khỏi giỏ hàng</string>
+    <string name="cart_out_of_stock">Hết hàng</string>
+    <string name="cart_product_inactive">Ngừng bán</string>
+    <string name="cart_stock_limit">Chỉ còn %d sản phẩm</string>
+    <string name="cart_price_format">%,.0f ₫</string>
+
+    <!-- Checkout -->
+    <string name="checkout_title">Đặt hàng</string>
+    <string name="checkout_section_shipping">Thông tin nhận hàng</string>
+    <string name="checkout_recipient_name">Họ và tên người nhận *</string>
+    <string name="checkout_recipient_phone">Số điện thoại *</string>
+    <string name="checkout_shipping_address">Địa chỉ giao hàng *</string>
+    <string name="checkout_customer_note">Ghi chú đơn hàng</string>
+    <string name="checkout_save_address">Lưu làm địa chỉ mặc định</string>
+    <string name="checkout_section_products">Sản phẩm đã chọn</string>
+    <string name="checkout_section_payment">Thanh toán</string>
+    <string name="checkout_payment_method">Phương thức thanh toán</string>
+    <string name="checkout_payment_cod">Thanh toán khi nhận hàng (COD)</string>
+    <string name="checkout_place_order">Đặt hàng</string>
+    <string name="checkout_placing_order">Đang đặt hàng…</string>
+    <string name="checkout_name_required">Vui lòng nhập họ tên người nhận</string>
+    <string name="checkout_phone_required">Vui lòng nhập số điện thoại</string>
+    <string name="checkout_phone_invalid">Số điện thoại không hợp lệ</string>
+    <string name="checkout_address_required">Vui lòng nhập địa chỉ giao hàng</string>
+    <string name="checkout_error">Không thể đặt hàng. Vui lòng thử lại.</string>
+    <string name="checkout_out_of_stock_error">Một số sản phẩm đã hết hàng. Vui lòng kiểm tra lại giỏ hàng.</string>
+
+    <!-- Order Success -->
+    <string name="order_success_title">Đặt hàng thành công!</string>
+    <string name="order_success_message">Cảm ơn bạn đã đặt hàng tại Glow Beauty Mentor.</string>
+    <string name="order_success_code">Mã đơn hàng</string>
+    <string name="order_success_total">Tổng tiền</string>
+    <string name="order_success_payment_method">Phương thức thanh toán</string>
+    <string name="order_success_note">Đơn hàng của bạn đang được xử lý. Chúng tôi sẽ liên hệ sớm để xác nhận.</string>
+    <string name="order_success_view_detail">Xem chi tiết đơn hàng</string>
+    <string name="order_success_continue_shopping">Tiếp tục mua sắm</string>
+
+    <!-- Order History -->
+    <string name="order_history_title">Đơn hàng của tôi</string>
+    <string name="order_history_loading">Đang tải lịch sử đơn hàng…</string>
+    <string name="order_history_empty">Bạn chưa có đơn hàng nào.</string>
+    <string name="order_history_empty_hint">Đơn hàng của bạn sẽ hiển thị ở đây sau khi đặt mua.</string>
+    <string name="order_history_error">Không thể tải lịch sử đơn hàng. Chạm để thử lại.</string>
+    <string name="order_status_pending">Chờ xác nhận</string>
+    <string name="order_status_confirmed">Đã xác nhận</string>
+    <string name="order_status_shipping">Đang giao hàng</string>
+    <string name="order_status_delivered">Đã giao hàng</string>
+    <string name="order_status_cancelled">Đã hủy</string>
+    <string name="order_payment_unpaid">Chưa thanh toán</string>
+    <string name="order_payment_paid">Đã thanh toán</string>
+    <string name="order_payment_failed">Thanh toán thất bại</string>
+
+    <!-- Order Detail -->
+    <string name="order_detail_title">Chi tiết đơn hàng</string>
+    <string name="order_detail_loading">Đang tải chi tiết đơn hàng…</string>
+    <string name="order_detail_error">Không thể tải chi tiết đơn hàng. Chạm để thử lại.</string>
+    <string name="order_detail_code">Mã đơn hàng: %s</string>
+    <string name="order_detail_date">Ngày đặt: %s</string>
+    <string name="order_detail_status">Trạng thái</string>
+    <string name="order_detail_payment_status">Thanh toán</string>
+    <string name="order_detail_section_shipping">Thông tin nhận hàng</string>
+    <string name="order_detail_recipient">Người nhận: %s</string>
+    <string name="order_detail_phone">Số điện thoại: %s</string>
+    <string name="order_detail_address">Địa chỉ: %s</string>
+    <string name="order_detail_note">Ghi chú: %s</string>
+    <string name="order_detail_section_products">Sản phẩm</string>
+    <string name="order_detail_section_payment">Chi tiết thanh toán</string>
+    <string name="order_detail_product_quantity">x%d</string>
+
+    <!-- Profile -->
+    <string name="profile_my_orders">Đơn hàng của tôi</string>
+    <string name="profile_my_orders_hint">Xem lịch sử và theo dõi đơn hàng</string>
+
+    <!-- Product Detail -->
+    <string name="product_detail_add_to_cart">Thêm vào giỏ hàng</string>
+    <string name="product_detail_adding">Đang thêm…</string>
+    <string name="product_detail_out_of_stock">Hết hàng</string>
+    <string name="product_detail_stock_available">Còn %d sản phẩm</string>
+
+    <!-- Wishlist -->
+    <string name="wishlist_added">Đã thêm vào yêu thích</string>
+    <string name="wishlist_removed">Đã xóa khỏi yêu thích</string>
+
+    <!-- Common -->
+    <string name="common_back">Quay lại</string>
+    <string name="common_loading">Đang tải…</string>
+    <string name="common_retry">Chạm để thử lại</string>
+    <string name="common_error">Đã xảy ra lỗi</string>
+    <string name="common_network_error">Lỗi kết nối mạng</string>
+    <string name="common_login_required">Vui lòng đăng nhập để tiếp tục</string>
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Hủy</string>
+    <string name="common_confirm">Xác nhận</string>
+    <string name="common_delete_confirm">Bạn có chắc muốn xóa?</string>
 </resources>
